@@ -1,0 +1,19 @@
+  <script>
+    let esSession=null;
+    window.addEventListener('message',e=>{if(!/facebook\.com$/.test(new URL(e.origin).hostname))return;
+      try{const d=JSON.parse(e.data);if(d.type==='WA_EMBEDDED_SIGNUP'){esSession=d;
+        if(d.event==='CANCEL')document.getElementById('esMsg').textContent='Cancelled at: '+((d.data||{}).current_step||'')}}catch(_){}});
+    window.fbAsyncInit=function(){FB.init({appId:'{{ meta.meta_app_id }}',autoLogAppEvents:true,xfbml:true,version:'{{ graph_version }}'})};
+    function launchES(coex){const m=document.getElementById('esMsg');
+      if(!window.FB){m.textContent='Facebook SDK not loaded (needs HTTPS & internet).';return}
+      m.textContent='Facebook window opened…';esSession=null;
+      FB.login(resp=>{if(!resp.authResponse||!resp.authResponse.code){m.textContent='Not completed.';return}
+        m.textContent='Connecting number…';
+        setTimeout(()=>fetch('/numbers/embedded',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({code:resp.authResponse.code,coex,session:esSession})}).then(r=>r.json()).then(j=>{
+            m.textContent=j.ok?('✅ Connected: '+j.numbers.join(', ')+(j.notes.length?' · '+j.notes.join(' · '):'')):('❌ '+j.error);
+            if(j.ok)setTimeout(()=>location.reload(),2500)}),800)},
+        {config_id:'{{ meta.meta_config_id }}',response_type:'code',override_default_response_type:true,
+         extras:Object.assign({setup:{},sessionInfoVersion:'3'},coex?{featureType:'whatsapp_business_app_onboarding'}:{})})}
+  </script>
+  {% if meta.meta_app_id %}<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>{% endif %}

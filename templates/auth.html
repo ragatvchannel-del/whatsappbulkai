@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="{{ request.cookies.get('lang', 'ta') }}" data-lang="{{ request.cookies.get('lang', 'ta') }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ pb.name if pb else brand }} — {{ 'Super admin' if page.startswith('sa_') else ('Renew' if page=='renew' else 'Login') }}</title>
+{% if pb %}<link rel="manifest" href="/manifest/{{ pb.id }}.webmanifest?v={{ pb.iv }}">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon/{{ pb.id }}/32.png?v={{ pb.iv }}"><link rel="apple-touch-icon" href="/icon/{{ pb.id }}/180.png?v={{ pb.iv }}">
+<meta name="theme-color" content="{{ pb.c1 }}">
+{% elif page.startswith('sa_') %}<link rel="manifest" href="/manifest.webmanifest?sa=1"><link rel="icon" href="/static/icons/seller-32.png"><link rel="apple-touch-icon" href="/static/icons/seller-180.png"><meta name="theme-color" content="#1f2a44">
+{% else %}<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/static/icons/default-32.png"><link rel="apple-touch-icon" href="/static/icons/default-180.png"><meta name="theme-color" content="#0b6b5e">{% endif %}
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  :root{--g:{{ pb.c1 if pb else '#128C7E' }};--g2:#25D366;--ink:#14211e;--mut:#5f706b;--line:#dce5e2;--sa:#1f2a44}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",sans-serif;color:var(--ink);
+       background:{{ 'linear-gradient(160deg,#1f2a44,#34406a)' if page.startswith('sa_') else ('linear-gradient(160deg,' ~ pb.c1 ~ ',' ~ pb.c2 ~ ')' if pb else 'linear-gradient(160deg,#0b6b5e,#128C7E 60%,#25D366)') }};
+       display:grid;place-items:center;padding:20px}
+  .box{background:#fff;border-radius:16px;padding:28px;width:min(420px,100%);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .box.wide{width:min(620px,100%)}
+  h1{margin:0 0 4px;font-size:24px}
+  .sub{color:var(--mut);margin:0 0 18px;font-size:14px}
+  label{display:block;font-size:13px;font-weight:600;margin:14px 0 5px}
+  input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:16px}
+  input:focus{outline:2px solid var(--g2);outline-offset:1px}
+  .key{font-family:ui-monospace,Consolas,monospace;letter-spacing:1px;text-transform:uppercase}
+  button{margin-top:18px;width:100%;background:{{ 'var(--sa)' if page.startswith('sa_') else 'var(--g)' }};color:#fff;border:0;border-radius:9px;min-height:48px;font:inherit;font-weight:700;cursor:pointer}
+  .flash{background:#fff4d6;border:1px solid #f0de8f;padding:10px 12px;border-radius:9px;margin-bottom:12px;font-size:14px}
+  .logo{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-weight:700}
+  .logo span{width:36px;height:36px;border-radius:50%;background:{{ '#ffd27a' if page.startswith('sa_') else 'var(--g2)' }};display:grid;place-items:center;font-size:18px}
+  .plan{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+  .plan div{border:1px solid var(--line);border-radius:10px;padding:12px}
+  .plan small{display:block;color:var(--mut);font-size:12px}.plan b{font-size:18px}
+  .bad{color:#b42318}.good{color:#13603a}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600}
+  a{color:var(--g)}
+  .row2{display:flex;justify-content:space-between;gap:10px;margin-top:16px;font-size:14px;flex-wrap:wrap}
+  details{margin-top:18px;font-size:14px}
+  .langsw{display:inline-flex;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+  .langsw button{margin:0;width:auto;min-height:30px;padding:3px 11px;background:#fff;color:#14211e;border-radius:0;font-size:13px}
+  .langsw button.on{background:var(--g);color:#fff}summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<div class="box {{ 'wide' if page=='renew' }}">
+  {% if not page.startswith('sa_') %}<div class="langsw" data-noi18n style="float:right"><button type="button" data-l="ta">தமிழ்</button><button type="button" data-l="en">EN</button></div>{% endif %}
+  {% if pb %}<div class="logo" style="flex-direction:column;align-items:center;text-align:center;gap:8px">{% if pb.logo %}<img src="{{ pb.logo }}" alt="" style="max-height:70px;max-width:220px;object-fit:contain">{% else %}<img src="/icon/{{ pb.id }}/192.png?v={{ pb.iv }}" alt="" style="width:64px;height:64px;border-radius:16px">{% endif %}<span style="background:none;width:auto;height:auto;font-size:20px">{{ pb.name }}</span></div>
+  {% else %}<div class="logo"><span>{{ '★' if page.startswith('sa_') else '💬' }}</span>{{ brand }}</div>{% endif %}
+  {% with msgs = get_flashed_messages() %}{% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}{% endwith %}
+
+  {% if page == 'login' %}
+    <h1>Login</h1><p class="sub">{{ 'உங்க username, password-ஐ போடுங்க.' if pb else 'உங்க seller கொடுத்த username, password-ஐ போடுங்க.' }}</p>
+    <form method="post" action="/login">
+      {% if pb %}<input type="hidden" name="from_a" value="{{ pb.username }}">{% endif %}
+      <label for="u">Username</label><input id="u" name="username" autocomplete="username" required autofocus value="{{ prefill or '' }}">
+      <label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required>
+      <button>Login</button>
+    </form>
+
+  {% elif page == 'renew' %}
+    <h1>{{ 'Plan expired' if expired else 'Plan & renewal' }}</h1>
+    <p class="sub">{{ a.business }} · {{ a.username }}</p>
+    <div class="plan">
+      <div><small>Status</small><b class="{{ 'bad' if expired else 'good' }}">{{ 'Expired' if expired else 'Active' }}</b></div>
+      <div><small>{{ 'Expired on' if expired else 'Valid till' }}</small><b>{{ a.expires_at|pretty }}</b></div>
+    </div>
+    {% if a.plan_type == 'trial' %}<p style="font-size:14px;background:#f3e8ff;color:#6b21a8;padding:10px;border-radius:9px">🎁 {{ 'உங்க free demo முடிஞ்சது.' if expired else 'நீங்க free demo-ல இருக்கீங்க.' }} தொடர்ந்து use பண்ண Monthly அல்லது 1 Year serial key போடுங்க.</p>{% endif %}
+    {% if expired %}<p class="bad" style="font-size:14px">Campaigns, AI bot and scheduled messages are paused. Enter a new serial key to continue — all your data is safe.</p>{% endif %}
+    <form method="post">
+      <label for="k">Serial key</label><input id="k" class="key" name="key" placeholder="WBA-M1-XXXX-XXXX-XXXX" required>
+      <button>Activate key</button>
+    </form>
+    {% if seller %}<p class="sub" style="margin-top:12px">Need a key? Contact: <b>{{ seller }}</b></p>{% endif %}
+    {% if hist %}<details open><summary>Renewal history</summary>
+      <table><tr><th>Date</th><th>Added</th><th>Valid till</th></tr>
+      {% for h in hist %}<tr><td>{{ h.at|pretty }}</td><td>{{ ('Demo ' ~ h.days ~ ' day(s)') if h.days else (h.months ~ ' month(s)') }}</td><td>{{ h.new_expiry|pretty }}</td></tr>{% endfor %}</table></details>{% endif %}
+    <details><summary>Change password</summary>
+      <form method="post" action="/account/password">
+        <label>Current password</label><input name="old" type="password" required>
+        <label>New password</label><input name="new" type="password" minlength="6" required>
+        <button>Change password</button>
+      </form></details>
+    <div class="row2">{% if not expired %}<a href="/">← Back to dashboard</a>{% else %}<span></span>{% endif %}<a href="/logout">Logout</a></div>
+
+  {% elif page == 'sa_login' %}
+    <h1>Super admin</h1><p class="sub">Seller / owner login</p>
+    <form method="post">
+      <label for="u">Username</label><input id="u" name="username" required autofocus>
+      <label for="p">Password</label><input id="p" name="password" type="password" required>
+      <button>Login</button>
+    </form>
+
+  {% elif page == 'sa_setup' %}
+    <h1>Create super admin</h1><p class="sub">First time setup — this is the owner account that sells serial keys.</p>
+    <form method="post">
+      <label for="u">Username</label><input id="u" name="username" minlength="3" required autofocus>
+      <label for="p">Password (8+ characters)</label><input id="p" name="password" type="password" minlength="8" required>
+      <button>Create &amp; continue</button>
+    </form>
+  {% endif %}
+</div>
+{% if not page.startswith('sa_') %}<script src="/static/i18n.js"></script>{% endif %}
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}</script>
+<div id="inst" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;font-size:14px;width:min(92vw,440px);justify-content:space-between"><span>📲 App-ஆ install பண்ணலாம்</span><button id="instBtn" style="margin:0 0 0 auto;width:auto;min-height:40px;padding:0 14px;white-space:nowrap">Install</button></div>
+<script>let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;document.getElementById('inst').hidden=false});
+document.getElementById('instBtn').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;document.getElementById('inst').hidden=true};</script>
+</body>
+</html>

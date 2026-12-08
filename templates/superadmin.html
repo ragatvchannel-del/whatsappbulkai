@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Super admin — {{ brand }}</title>
+<link rel="manifest" href="/manifest.webmanifest?sa=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/icons/seller-32.png">
+<link rel="apple-touch-icon" href="/static/icons/seller-180.png">
+<meta name="theme-color" content="#1f2a44"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<style>
+  :root{--sa:#1f2a44;--sa2:#34406a;--gold:#ffd27a;--g:#128C7E;--bg:#f3f4f8;--ink:#1a2033;--mut:#6a7186;--line:#e1e4ee}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--sa);color:#fff;padding:0 20px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+  header b{font-size:17px;margin-right:16px;padding:14px 0;display:flex;gap:8px;align-items:center}
+  header b span{background:var(--gold);color:var(--sa);border-radius:6px;padding:2px 7px;font-size:12px}
+  header a{color:#cfd6ee;text-decoration:none;padding:15px 12px;font-size:14px;border-bottom:3px solid transparent}
+  header a.on{color:#fff;font-weight:700;border-color:var(--gold)}
+  header .out{margin-left:auto}
+  main{max-width:1180px;margin:0 auto;padding:20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+  h2{margin:0 0 12px;font-size:17px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .stat span{display:block;color:var(--mut);font-size:13px}.stat b{font-size:26px;font-variant-numeric:tabular-nums}
+  .stat.hi{background:var(--sa);color:#fff;border-color:var(--sa)}.stat.hi span{color:#cfd6ee}
+  .stat.warn b{color:#b45309}
+  label{display:block;font-size:13px;font-weight:600;margin:10px 0 5px}
+  input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:15px;background:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  button,.btn{background:var(--sa);color:#fff;border:0;border-radius:8px;padding:0 16px;min-height:42px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  button.ghost,.btn.ghost{background:#fff;color:var(--sa);border:1px solid var(--line)}
+  button.sm{min-height:32px;padding:0 10px;font-size:13px}
+  button.danger{color:#b42318}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mut);font-weight:600;font-size:12px}
+  .scroll{overflow-x:auto}
+  .pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;background:#eef}
+  .s-new{background:#e6efff;color:#1d4ed8}.s-sold{background:#fff1c2;color:#7a5600}.s-used{background:#dcf5e7;color:#13603a}
+  .s-blocked{background:#eee;color:#555}.s-demo{background:#f3e8ff;color:#6b21a8}.s-active{background:#dcf5e7;color:#13603a}.s-suspended{background:#ffe0e0;color:#9a1c1c}.s-expired{background:#ffe0e0;color:#9a1c1c}
+  .key{font-family:ui-monospace,Consolas,monospace;font-size:13px;letter-spacing:.5px;white-space:nowrap}
+  .flash{background:#fff7d6;border:1px solid #f0de8f;padding:10px 14px;border-radius:8px;margin-bottom:14px;word-break:break-word}
+  .plans{display:flex;gap:8px;flex-wrap:wrap}
+  .plans label{margin:0;display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:600}
+  .plans input{width:auto}
+  .plans label:has(input:checked){border-color:var(--sa);background:#eef1fa}
+  .cred{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px;font-family:ui-monospace,Consolas,monospace;font-size:14px;white-space:pre-wrap;line-height:1.6}
+  .bars{display:flex;gap:10px;align-items:flex-end;height:140px;padding-top:10px}
+  .bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mut)}
+  .bars i{display:block;width:100%;max-width:48px;background:var(--sa2);border-radius:6px 6px 0 0}
+  .hint{color:var(--mut);font-size:12px;margin-top:4px}
+  .acts{display:flex;gap:6px;flex-wrap:wrap}
+  details.inline summary{cursor:pointer;color:var(--sa);font-weight:600;font-size:13px;list-style:none}
+  details.inline[open]{background:#f7f8fc;border-radius:8px;padding:8px}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+  @media(max-width:800px){.two{grid-template-columns:1fr}}
+  @media(max-width:900px){header{flex-wrap:nowrap;overflow-x:auto;padding:0 12px}header a{white-space:nowrap;flex:none}header b{flex:none}main{padding:14px}.card{padding:14px}}
+  @media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stat b{font-size:20px}input,select{font-size:16px}button,.btn{min-height:44px}}
+</style>
+</head>
+<body>
+<header>
+  <b>★ {{ brand }} <span>SUPER ADMIN</span></b>
+  <a href="/superadmin" class="{{'on' if page=='dashboard'}}">Dashboard</a>
+  <a href="/superadmin/keys" class="{{'on' if page=='keys'}}">Serial keys</a>
+  <a href="/superadmin/accounts" class="{{'on' if page=='accounts'}}">Customers</a>
+  <a href="/superadmin/settings" class="{{'on' if page=='settings'}}">Settings</a>
+  <a href="/superadmin/logout" class="out">Logout</a>
+</header>
+<main>
+{% with msgs = get_flashed_messages() %}{% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}{% endwith %}
+
+{% if page == 'dashboard' %}
+  <div class="stats">
+    <div class="stat hi"><span>This month sales</span><b>₹{{ '{:,.0f}'.format(stats.rev_month) }}</b></div>
+    <div class="stat"><span>Total sales</span><b>₹{{ '{:,.0f}'.format(stats.rev_total) }}</b></div>
+    <div class="stat"><span>Active customers</span><b>{{ stats.active }}</b></div>
+    <div class="stat warn"><span>Expiring in 7 days</span><b>{{ stats.expiring }}</b></div>
+    <div class="stat"><span>Expired</span><b>{{ stats.expired }}</b></div>
+    <div class="stat"><span>Unsold keys</span><b>{{ stats.keys_new }}</b></div>
+    <div class="stat"><span>Demo-ல இருக்கிறவங்க</span><b>{{ stats.on_demo }}</b></div>
+    <div class="stat"><span>Demo → paid</span><b>{{ stats.demo_paid }}<small style="font-size:14px;color:var(--mut)"> / {{ stats.demo_total }}</small></b></div>
+  </div>
+  <div class="two">
+    <div class="card"><h2>Sales — last 6 months</h2>
+      {% set mx = (monthly|map(attribute='amt')|max) if monthly else 0 %}
+      {% if monthly %}<div class="bars">{% for m in monthly %}<div><b style="color:var(--ink)">₹{{ '{:,.0f}'.format(m.amt) }}</b><i style="height:{{ (m.amt/mx*100) if mx else 0 }}px"></i>{{ m.m }}<span>{{ m.n }} keys</span></div>{% endfor %}</div>
+      {% else %}<p class="hint">No sales yet.</p>{% endif %}
+    </div>
+    <div class="card"><h2>Renew soon / expired</h2>
+      <table>{% for a in soon %}<tr><td><b>{{ a.business }}</b><div class="hint">{{ a.phone or a.username }}</div></td>
+        <td>{% set d = days_left(a.expires_at) %}<span class="pill {{ 's-expired' if d < 0 else 's-sold' }}">{{ 'Expired' if d < 0 else d ~ ' days' }}</span><div class="hint">{{ a.expires_at|pretty }}</div></td>
+        <td><a class="btn ghost" href="/superadmin/accounts#acc{{a.id}}">Renew</a></td></tr>
+      {% else %}<tr><td class="hint">Nobody expiring this week.</td></tr>{% endfor %}</table>
+    </div>
+  </div>
+  <div class="card"><h2>Recent sales</h2><div class="scroll">
+    <table><tr><th>Key</th><th>Plan</th><th>Customer</th><th>Price</th><th>Status</th><th>Date</th></tr>
+    {% for k in sales %}<tr><td class="key">{{ k.key }}</td><td>{{ plan_label(k.plan,k.months,k.days) }}</td><td>{{ k.business or k.sold_to or '—' }}</td><td>₹{{ '{:,.0f}'.format(k.price or 0) }}</td><td><span class="pill s-{{k.status}}">{{ k.status }}</span></td><td>{{ (k.sold_at or k.activated_at)|pretty }}</td></tr>
+    {% else %}<tr><td colspan="6" class="hint">No sales yet. Generate keys in Serial keys.</td></tr>{% endfor %}</table></div></div>
+
+{% elif page == 'keys' %}
+  <div class="card">
+    <h2>🔑 Generate serial keys</h2>
+    <form method="post">
+      <div class="plans">
+        <label><input type="radio" name="plan" value="month" checked onchange="pl()"> Monthly key</label>
+        <label><input type="radio" name="plan" value="year" onchange="pl()"> 1 Year key</label>
+        <label><input type="radio" name="plan" value="trial" onchange="pl()"> 🎁 Demo key (free)</label>
+      </div>
+      <div class="grid">
+        <div id="mBox"><label>How many months?</label><input type="number" name="months" id="months" min="1" max="36" value="1" oninput="pr()"></div>
+        <div id="dBox" hidden><label>Demo days (1–7)</label><select name="days">{% for d in range(1,8) %}<option value="{{d}}" {{'selected' if d==7}}>{{ d }} day{{ 's' if d>1 }}</option>{% endfor %}</select></div>
+        <div><label>How many keys?</label><input type="number" name="qty" min="1" max="500" value="1"></div>
+        <div id="pBox"><label>Price per key (₹)</label><input type="number" name="price" id="price" min="0" step="1"><div class="hint" id="priceHint"></div></div>
+      </div>
+      <br><button>Generate keys</button>
+    </form>
+    {% if new_keys %}
+      <label style="margin-top:16px">New keys — copy and send to your customers</label>
+      <div class="cred" id="newKeys">{{ new_keys|join('\n') }}</div>
+      <button type="button" class="ghost" style="margin-top:8px" onclick="copyText('newKeys',this)">Copy all</button>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h2>All keys</h2>
+    <form method="get" class="grid" style="margin-bottom:12px">
+      <input name="q" value="{{ q }}" placeholder="Search key / customer / phone">
+      <select name="status"><option value="">All status</option>{% for s in ['new','sold','used','blocked'] %}<option {{'selected' if f_status==s}}>{{ s }}</option>{% endfor %}</select>
+      <select name="plan"><option value="">All plans</option><option value="month" {{'selected' if f_plan=='month'}}>Monthly</option><option value="year" {{'selected' if f_plan=='year'}}>1 Year</option><option value="trial" {{'selected' if f_plan=='trial'}}>Demo</option></select>
+      <div style="display:flex;gap:6px"><button>Filter</button><a class="btn ghost" href="/superadmin/keys.csv">CSV</a></div>
+    </form>
+    <div class="hint" style="margin-bottom:8px"><b>new</b> = not sold · <b>sold</b> = sold, not yet activated · <b>used</b> = activated on an account · <b>blocked</b> = cannot be used</div>
+    <div class="scroll"><table><tr><th>Key</th><th>Plan</th><th>Price</th><th>Status</th><th>Customer</th><th>Created</th><th></th></tr>
+    {% for k in keys %}<tr>
+      <td class="key">{{ k.key }}</td><td>{{ plan_label(k.plan,k.months,k.days) }}</td><td>{{ 'Free' if k.plan=='trial' else '₹' ~ '{:,.0f}'.format(k.price or 0) }}</td>
+      <td><span class="pill s-{{k.status}}">{{ k.status }}</span></td>
+      <td>{% if k.business %}<b>{{ k.business }}</b> ({{ k.username }})<div class="hint">activated {{ k.activated_at|pretty }}</div>{% elif k.sold_to %}{{ k.sold_to }}<div class="hint">{{ k.sold_phone }} · {{ k.sold_at|pretty }}</div>{% else %}—{% endif %}</td>
+      <td style="font-size:12px">{{ k.created|pretty }}</td>
+      <td><div class="acts">
+        {% if k.status == 'new' %}
+          <details class="inline"><summary>Mark sold</summary>
+            <form method="post" action="/superadmin/keys/{{k.id}}/sell"><input name="sold_to" placeholder="Customer name" required><input name="sold_phone" placeholder="Phone" style="margin-top:4px"><input name="price" type="number" placeholder="Price ₹{{ k.price|int }}" style="margin-top:4px"><button class="sm" style="margin-top:4px">Save</button></form></details>
+        {% endif %}
+        {% if k.status == 'sold' %}<form method="post" action="/superadmin/keys/{{k.id}}/unsell"><button class="sm ghost">Undo sold</button></form>{% endif %}
+        {% if k.status in ['new','sold'] %}<form method="post" action="/superadmin/keys/{{k.id}}/block"><button class="sm ghost">Block</button></form>{% endif %}
+        {% if k.status == 'blocked' %}<form method="post" action="/superadmin/keys/{{k.id}}/unblock"><button class="sm ghost">Unblock</button></form>{% endif %}
+        {% if k.status in ['new','blocked'] %}<form method="post" action="/superadmin/keys/{{k.id}}/delete" onsubmit="return confirm('Delete this key?')"><button class="sm ghost danger">Delete</button></form>{% endif %}
+      </div></td></tr>
+    {% else %}<tr><td colspan="7" class="hint">No keys yet.</td></tr>{% endfor %}</table></div>
+  </div>
+
+{% elif page == 'accounts' %}
+  {% if created %}
+  <div class="card" style="border-color:#13603a">
+    <h2>✅ Customer account ready — send these details</h2>
+    <div class="cred" id="credText">{{ created.business }} — WhatsApp software login
+Login: {{ created.url }}
+Username: {{ created.username }}
+Password: {{ created.password }}
+Serial key: {{ created.key or '—' }}
+Valid till: {{ created.expires }}</div>
+    {% if not created.ok %}<div class="flash" style="margin-top:8px">{{ created.msg }}</div>{% endif %}
+    <div class="acts" style="margin-top:8px"><button type="button" onclick="copyText('credText',this)">Copy</button>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text={{ ('Hi! Your ' ~ brand ~ ' account is ready.\nLogin: ' ~ created.url ~ '\nUsername: ' ~ created.username ~ '\nPassword: ' ~ created.password ~ '\nValid till: ' ~ created.expires)|urlencode }}">Send on WhatsApp</a></div>
+    <div class="hint">Password is shown only now. You can reset it later.</div>
+    <div style="margin-top:8px"><a class="btn" href="/superadmin/accounts/{{ created.id }}/branding">🎨 இவங்க logo &amp; brand அமை</a></div>
+  </div>
+  {% endif %}
+  <div class="card">
+    <h2>➕ New customer (admin panel)</h2>
+    <form method="post">
+      <div class="grid">
+        <div><label>Business name *</label><input name="business" required placeholder="Sri Balaji Clinic"></div>
+        <div><label>Contact person</label><input name="contact_name"></div>
+        <div><label>Phone</label><input name="phone" placeholder="98765 43210"></div>
+        <div><label>Username *</label><input name="username" required pattern="[A-Za-z0-9_.]{3,}" placeholder="balajiclinic"></div>
+        <div><label>Password</label><input name="password" placeholder="Leave empty = auto generate"></div>
+      </div>
+      <label style="margin-top:14px">Serial key</label>
+      <div class="plans">
+        <label><input type="radio" name="key_mode" value="new" checked onchange="km()"> Generate new key now</label>
+        <label><input type="radio" name="key_mode" value="existing" onchange="km()"> Use a key I already sold</label>
+      </div>
+      <div id="kmNew" class="grid">
+        <div><label>Plan</label><select name="plan" id="aplan" onchange="ap()"><option value="month">Monthly</option><option value="year">1 Year</option><option value="trial">🎁 Demo (free)</option></select></div>
+        <div id="amBox"><label>Months</label><input type="number" name="months" min="1" max="36" value="1"></div>
+        <div id="adBox" hidden><label>Demo days</label><select name="days">{% for d in range(1,8) %}<option value="{{d}}" {{'selected' if d==7}}>{{ d }} day{{ 's' if d>1 }}</option>{% endfor %}</select></div>
+        <div><label>Price (₹)</label><input type="number" name="price" placeholder="default from settings"></div>
+      </div>
+      <div id="kmOld" hidden><select name="key"><option value="">— choose key —</option>{% for k in free_keys %}<option value="{{k.key}}">{{ k.key }} · {{ plan_label(k.plan,k.months,k.days) }}{{ ' · ' ~ k.sold_to if k.sold_to }}</option>{% endfor %}</select></div>
+      <br><button>Create customer</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Customers ({{ accs|length }})</h2>
+    <div class="scroll"><table><tr><th>Business</th><th>Login</th><th>Status</th><th>Valid till</th><th>Numbers</th><th>Actions</th></tr>
+    {% for a in accs %}{% set d = days_left(a.expires_at) %}<tr id="acc{{a.id}}">
+      <td style="display:flex;gap:8px;align-items:center"><img src="/superadmin/logo/{{a.id}}" alt="" onerror="this.remove()" style="height:30px;max-width:60px;object-fit:contain;border-radius:5px"><div><b>{{ a.business }}</b><div class="hint">{{ a.contact_name }} {{ a.phone }}</div></div></td>
+      <td>{{ a.username }}<div class="hint">last login {{ a.last_login|pretty or 'never' }}</div></td>
+      <td>{% if a.status != 'active' %}<span class="pill s-suspended">suspended</span>{% elif d < 0 %}<span class="pill s-expired">{{ 'demo ended' if a.plan_type=='trial' else 'expired' }}</span>{% elif a.plan_type=='trial' %}<span class="pill s-demo">🎁 demo</span>{% else %}<span class="pill s-active">active</span>{% endif %}</td>
+      <td>{{ a.expires_at|pretty }}<div class="hint">{{ (d ~ ' days left') if d >= 0 else 'expired' }}</div></td>
+      <td>{{ a.nums }}</td>
+      <td><div class="acts">
+        <details class="inline"><summary>Renew</summary>
+          <form method="post" action="/superadmin/accounts/{{a.id}}/renew">
+            <select name="key"><option value="">Generate new key ↓</option>{% for k in free_keys %}<option value="{{k.key}}">{{ k.key }} · {{ plan_label(k.plan,k.months,k.days) }}</option>{% endfor %}</select>
+            <div style="display:flex;gap:4px;margin-top:4px"><select name="plan" onchange="this.nextElementSibling.title=this.value==='trial'?'days (1-7)':'months';this.nextElementSibling.max=this.value==='trial'?7:36;this.nextElementSibling.nextElementSibling.name=this.value==='trial'?'days':'_'"><option value="month">Monthly</option><option value="year">1 Year</option>{% if not a.trial_used %}<option value="trial">Demo days</option>{% endif %}</select><input name="months" type="number" min="1" max="36" value="1" title="months" oninput="this.nextElementSibling.value=this.value"><input type="hidden" name="_" value="1"></div>
+            <button class="sm" style="margin-top:4px">Add time</button></form></details>
+        <details class="inline"><summary>Password</summary>
+          <form method="post" action="/superadmin/accounts/{{a.id}}/password"><input name="password" placeholder="empty = random"><button class="sm" style="margin-top:4px">Reset</button></form></details>
+        <a class="btn ghost" style="min-height:32px;padding:0 10px;font-size:13px" href="/superadmin/accounts/{{a.id}}/branding">🎨 Branding</a>
+        <form method="post" action="/superadmin/accounts/{{a.id}}/support"><button class="sm ghost" title="Open their panel to help">Open panel</button></form>
+        {% if a.status == 'active' %}<form method="post" action="/superadmin/accounts/{{a.id}}/suspend"><button class="sm ghost">Suspend</button></form>
+        {% else %}<form method="post" action="/superadmin/accounts/{{a.id}}/activate"><button class="sm ghost">Activate</button></form>{% endif %}
+        <form method="post" action="/superadmin/accounts/{{a.id}}/delete" onsubmit="return confirm('Delete {{ a.business }}? They will lose access.')"><button class="sm ghost danger">Delete</button></form>
+      </div></td></tr>
+    {% else %}<tr><td colspan="6" class="hint">No customers yet.</td></tr>{% endfor %}</table></div>
+  </div>
+
+{% elif page == 'branding' %}
+  {% include '_branding_form.html' %}
+
+{% elif page == 'settings' %}
+  <form method="post">
+  <div class="two">
+    <div class="card"><h2>Business &amp; prices</h2>
+      <label>Software name (shown to customers)</label><input name="brand" value="{{ s.brand }}">
+      <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="powered_by" value="1" {{ 'checked' if powered_by }} style="width:auto"> Customer panels-ல கீழே "Powered by {{ s.brand }}" காட்டு</label>
+      <label>Your contact (shown on renewal page)</label><input name="seller_contact" value="{{ s.seller_contact }}" placeholder="+91 98765 43210 / email">
+      <div class="grid">
+        <div><label>Monthly price (₹ / month)</label><input type="number" name="price_month" value="{{ s.price_month }}"></div>
+        <div><label>1 Year price (₹)</label><input type="number" name="price_year" value="{{ s.price_year }}"></div>
+      </div>
+      <label style="margin-top:12px">Meta message rate (customers-க்கு cost மதிப்பீடு காட்ட)</label>
+      <div class="grid">
+        <div><label>Marketing ₹ / message</label><input type="number" step="0.0001" name="rate_marketing" value="{{ s.rate_marketing }}" placeholder="Meta rate card பார்த்து"></div>
+        <div><label>Utility ₹ / message</label><input type="number" step="0.0001" name="rate_utility" value="{{ s.rate_utility }}"></div>
+      </div>
+      <div class="hint">Meta விலை அடிக்கடி மாறும் — business.whatsapp.com pricing page-ல இந்திய rate பார்த்து போடுங்க. காலியா விட்டா cost காட்டாது.</div>
+    </div>
+    <div class="card"><h2>Meta app (QR connect for all customers)</h2>
+      <label>Meta App ID</label><input name="meta_app_id" value="{{ s.meta_app_id }}">
+      <label>App Secret</label><input name="meta_app_secret" type="password" placeholder="{{ 'saved — leave blank to keep' if has_secret else '' }}">
+      <label>Embedded Signup Configuration ID</label><input name="meta_config_id" value="{{ s.meta_config_id }}">
+      <div class="hint" style="margin-top:10px">Webhook URL: <code>{{ webhook_url }}</code><br>Verify token: <code>{{ verify_token }}</code><br>
+        Fields: messages, history, smb_message_echoes, smb_app_state_sync, account_update</div>
+    </div>
+  </div>
+  <div class="card"><h2>Super admin login</h2>
+    {% if env_sa %}<p class="hint">Super admin password is set in <code>.env</code> (SUPERADMIN_PASSWORD). Change it there.</p>
+    {% else %}<div class="grid"><div><label>Username</label><input name="sa_user" value="{{ s.sa_user }}"></div>
+      <div><label>New password (8+)</label><input name="new_password" type="password" placeholder="leave blank to keep"></div></div>{% endif %}
+  </div>
+  <button>Save settings</button>
+  </form>
+{% endif %}
+</main>
+<script>
+  const PM={{ price_month|default(0, true)|float }},PY={{ price_year|default(0, true)|float }};
+  function pl(){const y=document.querySelector('[name=plan]:checked');if(!y)return;const yr=y.value==='year',tr=y.value==='trial';
+    const mb=document.getElementById('mBox');if(mb)mb.hidden=yr||tr;const db=document.getElementById('dBox');if(db)db.hidden=!tr;
+    const pb=document.getElementById('pBox');if(pb)pb.hidden=tr;pr()}
+  function pr(){const y=document.querySelector('[name=plan]:checked'),p=document.getElementById('price'),h=document.getElementById('priceHint');if(!y||!p)return;
+    const yr=y.value==='year',m=+(document.getElementById('months').value||1),v=yr?PY:PM*m;p.placeholder=v;h.textContent='Default: ₹'+v.toLocaleString('en-IN')+(yr?' (1 year)':' ('+m+' × ₹'+PM+')')}
+  function km(){const n=document.querySelector('[name=key_mode]:checked').value==='new';document.getElementById('kmNew').hidden=!n;document.getElementById('kmOld').hidden=n}
+  function ap(){const v=document.getElementById('aplan').value;document.getElementById('amBox').hidden=v!=='month';document.getElementById('adBox').hidden=v!=='trial'}
+  function copyText(id,b){const t=document.getElementById(id).innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>b.textContent='Copied ✓').catch(()=>{const r=document.createRange();r.selectNode(document.getElementById(id));getSelection().removeAllRanges();getSelection().addRange(r)})}
+  pl();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}</script>
+</body>
+</html>

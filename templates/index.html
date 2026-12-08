@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="{{ request.cookies.get('lang', 'ta') }}" data-lang="{{ request.cookies.get('lang', 'ta') }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ brand }}</title>
+{% if account %}<link rel="manifest" href="/manifest/{{ account.id }}.webmanifest?v={{ icon_v|default('0') }}">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon/{{ account.id }}/32.png?v={{ icon_v|default('0') }}">
+<link rel="apple-touch-icon" href="/icon/{{ account.id }}/180.png?v={{ icon_v|default('0') }}">{% endif %}
+<meta name="theme-color" content="{{ brand_color|default('#128C7E') }}">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="{{ brand[:12] }}"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root{--g:{{ brand_color|default("#128C7E") }};--g2:#25D366;--bg:#f4f6f5;--ink:#1d2b28;--mut:#6b7a76;--line:#dfe6e3}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(120deg,var(--g),{{ brand_color2|default("#14a085") }});border-bottom:3px solid transparent;border-image:{{ outline_css|default("transparent") }} 1;color:#fff;padding:14px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  header b{font-size:18px;margin-right:12px}
+  .langsw{display:inline-flex;border:1px solid rgba(255,255,255,.6);border-radius:20px;overflow:hidden;flex:none}
+  .langsw button{background:transparent;color:#fff;border:0;border-radius:0;padding:4px 11px;min-height:30px;font-size:13px;font-weight:600;cursor:pointer}
+  .langsw button.on{background:#fff;color:var(--g)}
+  header a{color:#e8fff7;text-decoration:none;font-size:14px}
+  header a.on{color:#fff;font-weight:700;border-bottom:2px solid var(--g2)}
+  .steps{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+  .steps a.st{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:20px;border:0;white-space:nowrap}
+  .steps a.st .n{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.22);color:#fff}
+  .steps a.st.done .n{background:#fff;color:var(--g)}
+  .steps a.st.on{background:rgba(255,255,255,.18);font-weight:700}
+  .steps a.st.nx .n{background:#ffd27a;color:#3a2a00}
+  .steps a.st.lk{opacity:.55}
+  .steps .ar{opacity:.5;font-size:12px}
+  .lockbar{background:#fff3cd;color:#5b4a00;border:1px solid #f0d68a;border-radius:10px;padding:12px 14px;margin-bottom:14px}
+  .nextbar{background:#e8f7f2;color:#0b4a40;border:1px solid #b7e4d6;border-radius:10px;padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  main{max-width:1100px;margin:0 auto;padding:20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px}
+  h2{margin:0 0 12px;font-size:17px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+  .stat span{display:block;color:var(--mut);font-size:12px}.stat b{font-size:24px}
+  label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+  input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;font:inherit}
+  textarea{min-height:220px}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  button,.btn{background:var(--g);color:#fff;border:0;border-radius:7px;padding:9px 16px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+  button.ghost{background:#fff;color:var(--g);border:1px solid var(--g)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-weight:600;font-size:12px}
+  .pill{padding:2px 8px;border-radius:20px;font-size:12px;background:#eef}
+  .sent{background:#e6f4ff}.skipped{background:#f3e8e8;color:#8a1c1c}.delivered{background:#e5f7ee}.read{background:#c9f0d9}.failed{background:#ffe3e3}.queued{background:#f2f2f2}
+  .flash{background:#fff7d6;border:1px solid #f0de8f;padding:10px 14px;border-radius:8px;margin-bottom:14px}
+  .warn{background:#ffecec;border-color:#f5b5b5}
+  .hint{color:var(--mut);font-size:12px;margin-top:4px}
+  .chat{display:grid;grid-template-columns:280px 1fr;gap:14px}
+  .list a{display:block;padding:10px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+  .list a.on{background:#e9f7f2}
+  .list small{color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .thread{height:420px;overflow-y:auto;background:#ece5dd;padding:12px;border-radius:8px}
+  .msg{max-width:75%;padding:8px 11px;border-radius:8px;margin:6px 0;white-space:pre-wrap;font-size:14px}
+  .msg.in{background:#fff}.msg.out{background:#dcf8c6;margin-left:auto}
+  .msg small{display:block;color:var(--mut);font-size:10px;margin-top:3px}
+  .bar{height:10px;background:#eee;border-radius:6px;overflow:hidden;margin:8px 0}
+  .bar div{height:100%;background:var(--g2)}
+  @media(max-width:700px){.chat{grid-template-columns:1fr}}
+  /* phones & tablets */
+  @media(max-width:900px){
+    header{padding:10px 14px;gap:8px}
+    header>a{white-space:nowrap}
+    header{flex-wrap:wrap}
+    header>span{margin-left:auto!important;flex:1 1 auto;justify-content:flex-end}
+    .steps{order:10;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+    .steps::-webkit-scrollbar{display:none}
+    main{padding:14px}
+    .card{padding:14px}
+    table{display:block;overflow-x:auto;white-space:nowrap}
+    .tb,.bgrid{grid-template-columns:1fr!important}
+  }
+  @media(max-width:600px){
+    header b{font-size:16px;flex:none;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    header b img{height:30px!important}
+    .row{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1fr}
+    button,.btn{min-height:44px}
+    input,select,textarea{font-size:16px}
+    .thread{height:60vh}
+  }
+  @supports(padding:max(0px)){body{padding-bottom:env(safe-area-inset-bottom)}}
+</style>
+</head>
+<body>
+<header>
+  <b style="display:flex;align-items:center;gap:9px">{% if logo_url %}<img src="{{ logo_url }}" alt="" style="height:36px;max-width:130px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))">{% else %}💬{% endif %} {{ brand }}</b>
+  {% set cur = 'home' if page in ['home','campaign'] else page %}
+  {% if st is defined and st.steps %}<nav class="steps">
+  {% for x in st.steps %}<a href="{{ x.url }}" class="st{{ ' done' if x.done }}{{ ' on' if cur == x.key }}{{ ' lk' if x.locked }}{{ ' nx' if st.next and st.next.key == x.key }}" title="{{ x.label }}"><span class="n">{% if x.done %}✓{% elif x.locked %}🔒{% elif x.pending %}⏳{% else %}{{ x.no }}{% endif %}</span>{{ x.label }}</a>{% if not loop.last %}<span class="ar">›</span>{% endif %}{% endfor %}
+  </nav><script>document.addEventListener('DOMContentLoaded',()=>{const a=document.querySelector('.steps a.on');if(a)a.scrollIntoView({inline:'center',block:'nearest'})})</script>{% else %}
+  <a href="/numbers" class="{{'on' if page=='numbers' }}">Number connect</a>
+  <a href="/templates" class="{{'on' if page=='templates' }}">Meta approval</a>
+  <a href="/" class="{{'on' if page in ['home','campaign'] }}">Bulk send</a>
+  <a href="/bot" class="{{'on' if page=='bot' }}">AI Bot</a>
+  <a href="/contacts" class="{{'on' if page=='contacts' }}">Contacts</a>
+  <a href="/chats" class="{{'on' if page=='chats' }}">Chats</a>{% endif %}
+  {% if account %}<span style="margin-left:auto;display:flex;gap:12px;align-items:center;font-size:13px;flex-wrap:wrap">
+    <a href="/renew" title="Plan &amp; renewal">👤 {{ account.business }}{% if account.plan_type == 'trial' %} · <span style="background:#f3e8ff;color:#6b21a8;border-radius:10px;padding:1px 7px;font-weight:700">🎁 Demo</span>{% endif %} · <b style="color:{{ '#ffd27a' if acc_days is not none and acc_days < 8 else '#fff' }}">{{ acc_days }} days left</b></a>
+    <span class="langsw" data-noi18n><button type="button" data-l="ta">தமிழ்</button><button type="button" data-l="en">EN</button></span>
+    {% if support_as %}<a href="/superadmin/back" style="background:#ffd27a;color:#3a2a00;padding:3px 8px;border-radius:6px">← Super admin</a>{% else %}<a href="/logout">Logout</a>{% endif %}
+  </span>{% endif %}
+</header>
+{% if account and acc_days is not none and acc_days < 8 %}<div style="background:#fff3cd;color:#5b4a00;padding:9px 20px;font-size:14px;text-align:center">⏰ {{ 'Your free demo' if account.plan_type == 'trial' else 'Your plan' }} ends in <b>{{ acc_days }} day(s)</b> ({{ account.expires_at|pretty }}). <a href="/renew"><b>Renew with a serial key →</b></a></div>{% endif %}
+<main>
+{% with msgs = get_flashed_messages() %}{% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}{% endwith %}
+{% if st is defined and st.steps %}{% set me = st.steps|selectattr('key','equalto',cur)|first %}
+{% if me and me.locked %}<div class="lockbar">🔒 <b>Step {{ me.no }} · {{ me.label }}</b> — முதல்ல <a href="{{ me.need_url }}"><b>Step {{ me.need }} · {{ me.need_label }}</b></a> முடிங்க. அது முடிஞ்சதும் இது திறக்கும்.</div>
+{% elif me and me.done and st.next and st.next.key != cur %}<div class="nextbar">✅ <span><b>Step {{ me.no }} · {{ me.label }}</b> முடிஞ்சது.</span> <a class="btn" href="{{ st.next.url }}" style="margin-left:auto">அடுத்து: Step {{ st.next.no }} · {{ st.next.label }} →</a></div>
+{% elif me and me.pending %}<div class="nextbar">⏳ <span>உங்க template Meta approval-க்கு போயிருக்கு. பொதுவா சில நிமிஷம் முதல் 24 மணி நேரம். Approve ஆனதும் <b>Step 3 · Bulk send</b> திறக்கும்.</span></div>{% endif %}{% endif %}
+
+{% if page == 'home' %}
+  {% if not configured %}<div class="flash warn">⚠️ No WhatsApp number connected yet. Go to <a href="/numbers">Numbers</a> → connect with QR, or add your Phone number ID &amp; token.</div>{% endif %}
+  <div class="stats">
+    <div class="stat"><span>Contacts</span><b>{{ stats.contacts }}</b></div>
+    <div class="stat"><span>Messages sent</span><b>{{ stats.sent }}</b></div>
+    <div class="stat"><span>Read</span><b>{{ stats.read }}</b></div>
+    <div class="stat"><span>Failed</span><b>{{ stats.failed }}</b></div>
+    <div class="stat"><span>Opted out</span><b>{{ stats.opted_out }}</b></div>
+    <div class="stat"><span>AI bot</span><b style="font-size:16px">{{ ai }}</b></div>
+  </div>
+  <br>
+  <div class="card">
+    <h2>📤 New bulk campaign (Excel upload)</h2>
+    <form method="post" action="/campaign" enctype="multipart/form-data">
+      <div class="row">
+        <div><label>Campaign name</label><input name="name" placeholder="Diwali offer"></div>
+        <div><label>Send from number</label>
+          {% if numbers %}<select name="number_id">{% for n in numbers %}<option value="{{n.phone_number_id}}" {{'selected' if n.is_default}}>{{ n.label }}{{ ' (+' ~ n.display_number ~ ')' if n.display_number }}{{ ' · 📱 app' if n.coex }}</option>{% endfor %}</select>
+          {% else %}<div class="hint"><a href="/numbers">Connect a number first</a></div>{% endif %}
+          <div class="hint">Template must be approved on this number's WhatsApp account.</div></div>
+        <div><label>Send to</label>
+          <label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="radio" name="audience" value="file" checked style="width:auto" onchange="aud()"> Excel / CSV file</label>
+          <label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="radio" name="audience" value="group" style="width:auto" onchange="aud()"> Saved contacts / group</label>
+          <select name="group" id="grpSel" hidden><option value="">All saved contacts</option>{% for g, n in groups %}<option value="{{g}}">{{ g }} ({{ n }})</option>{% endfor %}</select>
+          <script>function aud(){const g=document.querySelector('[name=audience]:checked').value==='group';document.getElementById('grpSel').hidden=!g;document.getElementById('fileBox').hidden=g;document.getElementById('fileIn').required=!g}</script>
+        </div>
+        <div id="fileBox"><label>Excel / CSV file *</label><input type="file" name="file" id="fileIn" accept=".xlsx,.csv" required>
+          <div class="hint">Needs a column named <b>phone</b> (or mobile/number). Optional <b>name</b>.</div></div>
+        <div><label>Country code</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select name="cc" style="max-width:190px">{% for c, n in codes %}<option value="{{c}}" {{'selected' if c==default_cc}}>+{{c}} {{n}}</option>{% endfor %}</select>
+            <label style="margin:0;font-weight:400;display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" name="add_cc" value="1" checked style="width:auto"> Add automatically</label>
+          </div>
+          <div class="hint">9876543210 → +919876543210. Numbers that already have +91 / 91 are left as they are.</div></div>
+      </div>
+      <div class="row">
+        <div><label>Approved template *</label>
+          {% if tpls %}<select name="template" id="tplSel" required>{% for t in tpls %}<option value="{{t.name}}|{{t.lang}}" data-fmt="{{ tpl_fmt.get(t.name ~ '|' ~ t.lang, '') }}" {{'disabled' if t.status not in ['APPROVED','NOT SUBMITTED']}}>{{ t.name }} ({{ t.lang }}) — {{ t.status }}</option>{% endfor %}</select>
+          {% else %}<input name="template" placeholder="offer_dec_2026" required>{% endif %}
+          <div class="hint">Create templates with buttons in <a href="/templates">Templates &amp; Buttons</a>.</div></div>
+        <div><label>Template language</label>
+          <select name="lang"><option value="en">English (en)</option><option value="en_US">English US (en_US)</option><option value="ta">Tamil (ta)</option><option value="hi">Hindi (hi)</option></select></div>
+        <div><label>Variable columns (for {{ '{{1}}' }}, {{ '{{2}}' }}…)</label><input name="var_cols" placeholder="name, offer">
+          <div class="hint">Comma-separated Excel column names, in order.</div></div>
+      </div>
+      <div id="campMedia" hidden style="margin-top:10px;background:#f6fbf9;border:1px dashed var(--g);border-radius:8px;padding:10px">
+        <b id="campMediaT">Photo</b> <span class="hint">(optional — காலியா விட்டா template-ல இருக்கிறதே போகும்)</span>
+        <input type="file" name="campaign_media" id="campMediaF" style="margin-top:6px"></div>
+      <script>(function(){const s=document.getElementById('tplSel');if(!s)return;const L={IMAGE:['🖼️ இந்த campaign-க்கு வேற photo','image/png,image/jpeg'],VIDEO:['🎬 இந்த campaign-க்கு வேற video','video/mp4,video/3gpp'],DOCUMENT:['📄 இந்த campaign-க்கு வேற PDF / document','.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx']};
+        const u=()=>{const f=(s.selectedOptions[0]||{}).dataset?.fmt||'';const b=document.getElementById('campMedia');b.hidden=!L[f];if(L[f]){document.getElementById('campMediaT').textContent=L[f][0];document.getElementById('campMediaF').accept=L[f][1]}};s.addEventListener('change',u);u()})()</script>
+      <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">More columns (header / link / coupon)</summary>
+      <div class="row">
+        <div><label>Header variable column</label><input name="header_col" placeholder="name"></div>
+        <div><label>Dynamic link column</label><input name="url_col" placeholder="booking_id"><div class="hint">Fills {{ '{{1}}' }} at the end of a URL button.</div></div>
+        <div><label>Coupon code column</label><input name="code_col" placeholder="coupon"><div class="hint">For Copy-code button.</div></div>
+      </div></details>
+      <div class="card" style="background:#f6fbf9;margin:16px 0 0">
+        <label style="margin-top:0">When to send?</label>
+        <label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="radio" name="when" value="now" checked style="width:auto" onchange="sch(false)"> Send now</label>
+        <label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="radio" name="when" value="later" style="width:auto" onchange="sch(true)"> ⏰ Schedule for later</label>
+        <div id="schBox" hidden><div class="row">
+          <div><label>Date &amp; time</label><input type="datetime-local" name="schedule_at" id="schAt"></div>
+        </div><div class="hint">Indian time (Asia/Kolkata). App must be running at that time — then it sends automatically.</div></div>
+      </div>
+      <br><button id="goBtn">🚀 Start sending</button>
+      <script>
+        function sch(on){document.getElementById('schBox').hidden=!on;const a=document.getElementById('schAt');a.required=on;
+          document.getElementById('goBtn').textContent=on?'⏰ Schedule campaign':'🚀 Start sending';
+          if(on&&!a.value){const d=new Date(Date.now()+3600e3);d.setMinutes(0,0,0);a.value=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)}
+          const n=new Date(Date.now()-new Date().getTimezoneOffset()*6e4);a.min=n.toISOString().slice(0,16)}
+      </script>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Campaigns</h2>
+    <table><tr><th>Name</th><th>Template</th><th>Status</th><th>Sent</th><th>Failed</th><th>Total</th><th>From</th><th>Scheduled / Created</th></tr>
+    {% for c in camps %}<tr><td><a href="/campaign/{{c.id}}">{{ c.name }}</a></td><td>{{ c.template }}</td><td><span class="pill {{ 'queued' if c.status=='scheduled' else '' }}">{{ '⏰ ' if c.status=='scheduled' }}{{ c.status }}</span></td><td>{{ c.sent }}</td><td>{{ c.failed }}</td><td>{{ c.total }}</td><td style="font-size:12px">{{ number_label(c.number_id) }}</td><td>{% if c.scheduled_at %}⏰ {{ c.scheduled_at|pretty }}{% else %}{{ c.created|pretty }}{% endif %}</td></tr>
+    {% else %}<tr><td colspan="7">No campaigns yet.</td></tr>{% endfor %}</table>
+  </div>
+
+{% elif page == 'campaign' %}
+  <div class="card">
+    <h2>{{ camp.name }} <span class="pill" id="st">{{ camp.status }}</span></h2>
+    <div>Template: <b>{{ camp.template }}</b> ({{ camp.lang }}) · From: <b>{{ number_label(camp.number_id) }}</b></div>
+    <div class="bar"><div id="prog" style="width:{{ ((camp.sent+camp.failed)/camp.total*100) if camp.total else 0 }}%"></div></div>
+    <div id="nums">Sent {{ camp.sent }} · Failed {{ camp.failed }} · Total {{ camp.total }}</div>
+    {% if media_fmt in ['IMAGE','VIDEO','DOCUMENT'] %}<div class="hint">{{ {'IMAGE':'🖼️ Photo','VIDEO':'🎬 Video','DOCUMENT':'📄 Document'}[media_fmt] }} header{{ ' · uploaded' if camp.media_id }}</div>{% endif %}
+    {% if cost is not none %}<div class="hint">💰 Approx. Meta cost: {{ camp.sent or camp.total }} × ₹{{ rate }} ≈ <b>₹{{ '%.2f'|format(cost) }}</b> (Meta bills your WhatsApp account directly)</div>{% endif %}
+    <br>
+    <form method="post" action="/campaign/{{camp.id}}/pause" style="display:inline"><button class="ghost">⏸ Pause</button></form>
+    <form method="post" action="/campaign/{{camp.id}}/resume" style="display:inline"><button class="ghost">▶ Resume</button></form>
+    <form method="post" action="/campaign/{{camp.id}}/retry" style="display:inline"><button class="ghost">↻ Retry failed</button></form>
+    {% if camp.status in ['scheduled','sending','queued','paused'] %}<form method="post" action="/campaign/{{camp.id}}/cancel" style="display:inline" onsubmit="return confirmCancel(this)"><button class="ghost">✕ Cancel</button></form>{% endif %}
+    {% if camp.status == 'scheduled' %}
+      <div class="flash" style="margin-top:14px">⏰ Scheduled for <b>{{ camp.scheduled_at|pretty }}</b> — will send automatically.</div>
+      <form method="post" action="/campaign/{{camp.id}}/sendnow" style="display:inline"><button>🚀 Send now instead</button></form>
+    {% endif %}
+    {% if camp.status in ['scheduled','cancelled','paused'] %}
+      <form method="post" action="/campaign/{{camp.id}}/reschedule" style="display:flex;gap:8px;margin-top:10px;max-width:420px">
+        <input type="datetime-local" name="schedule_at" required><button class="ghost" style="white-space:nowrap">Reschedule</button></form>
+    {% endif %}
+    <script>function confirmCancel(f){if(f.dataset.ok)return true;const b=f.querySelector('button');b.textContent='Tap again to cancel';f.dataset.ok=1;return false}</script>
+  </div>
+  {% if results %}
+  <div class="card">
+    <h2>📊 Button / poll results <small style="color:#6b7a76">{{ answered }} responded of {{ camp.sent }}</small></h2>
+    {% for label, n in results %}
+      <div style="display:flex;justify-content:space-between;margin-top:10px"><b>{{ label }}</b><span>{{ n }} ({{ (n*100/answered)|round|int if answered else 0 }}%)</span></div>
+      <div class="bar"><div style="width:{{ (n*100/answered) if answered else 0 }}%"></div></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div class="card">
+    <table><tr><th>Phone</th><th>Variables</th><th>Status</th><th>Button pressed</th><th>Error</th><th>Updated</th></tr>
+    {% for s in sends %}<tr><td>{{ s.phone }}</td><td style="font-size:12px">{{ s.params }}</td><td><span class="pill {{s.status}}">{{ s.status }}</span></td><td>{% if s.button_reply %}<span class="pill read">{{ s.button_reply }}</span>{% endif %}</td><td style="color:#b33;font-size:12px">{{ s.error or '' }}</td><td>{{ s.updated }}</td></tr>{% endfor %}</table>
+  </div>
+
+  <script>
+    setInterval(async()=>{const r=await fetch('/api/campaign/{{camp.id}}');const c=await r.json();
+      document.getElementById('st').textContent=c.status;
+      document.getElementById('nums').textContent=`Sent ${c.sent} · Failed ${c.failed} · Total ${c.total}`;
+      document.getElementById('prog').style.width=(c.total?((c.sent+c.failed)/c.total*100):0)+'%';
+      if(c.status==='done'&&!window._r){window._r=1;setTimeout(()=>location.reload(),1500)}},3000);
+  </script>
+
+{% elif page == 'templates' %}
+  {% if st is defined and st.number and not st.billing %}<div class="nextbar">💳 <span><b>Meta-ல payment method சேர்க்கணும்</b> — Meta கட்டணம் உங்க Meta account-லயே நேரா போகும். Business settings → Billing &amp; payments → card சேர்த்து, இங்க ✓ அழுத்துங்க.</span>
+    <a class="btn ghost" href="https://business.facebook.com/" target="_blank" rel="noopener">Meta Business திற</a>
+    <form method="post" action="/setup/billing" style="margin:0"><button class="btn">✓ சேர்த்துட்டேன்</button></form></div>{% endif %}
+  {% if st is defined and st.number and not st.template %}<div class="nextbar">⚡ <span>Template எழுத நேரமில்லையா? ஒரே தொடுதலில் ready-made template.</span> <a class="btn" href="/setup" style="margin-left:auto">Ready-made templates</a></div>{% endif %}
+  {% if not waba %}<div class="flash warn">⚠️ Connect a number in <a href="/numbers">Numbers</a> to submit templates to Meta. You can still design them here.</div>{% endif %}
+  <div class="tb">
+  <div class="card">
+    <h2>🧩 New template with buttons</h2>
+    <form method="post" action="/templates" id="tf" enctype="multipart/form-data">
+      <div class="row">
+        <div><label>Template name *</label><input name="name" id="f_name" placeholder="health_camp_dec" required><div class="hint">small letters, numbers, _ only</div></div>
+        <div><label>Category</label><select name="category"><option>MARKETING</option><option>UTILITY</option></select></div>
+        {% if wabas|length > 1 %}<div><label>WhatsApp account</label><select name="waba_id">{% for w in wabas %}<option value="{{w.waba_id}}">{{ w.label }} · {{ w.waba_id }}</option>{% endfor %}</select></div>{% endif %}
+        <div><label>Language</label><select name="lang"><option value="ta">Tamil (ta)</option><option value="en">English (en)</option><option value="en_US">English US</option><option value="hi">Hindi</option></select></div>
+      </div>
+      <label>Header</label>
+      <div class="htypes" id="htypes">
+        <label><input type="radio" name="header_type" value="text" checked> 🔤 Text</label>
+        <label><input type="radio" name="header_type" value="image"> 🖼️ Photo</label>
+        <label><input type="radio" name="header_type" value="video"> 🎬 Video</label>
+        <label><input type="radio" name="header_type" value="document"> 📄 PDF / Document</label>
+      </div>
+      <div id="hText"><input name="header" id="f_header" maxlength="60" placeholder="வணக்கம் {{ '{{1}}' }}">
+        <input name="header_example" placeholder="Header example, e.g. Kumar" style="margin-top:6px"></div>
+      <div id="hImage" hidden>
+        <input type="file" id="imgPick" accept="image/png,image/jpeg,image/webp">
+        <div class="ratios" id="ratios">
+          <button type="button" data-r="1:1" class="on">⬛ 1:1 Instagram</button><button type="button" data-r="4:5">▯ 4:5 Instagram</button>
+          <button type="button" data-r="9:16">📱 9:16 Story</button><button type="button" data-r="16:9">🖥️ 16:9 Wide</button><button type="button" data-r="orig">Original</button>
+        </div>
+        <div class="cropbox"><canvas id="imgCanvas"></canvas></div>
+        <div class="rng2"><span>Zoom</span><input type="range" id="imgZoom" min="1" max="3" step="0.01" value="1"></div>
+        <div class="hint">படத்தை இழுத்து நகர்த்தலாம். JPG / PNG · 5 MB வரை (தானா சுருக்கும்).</div>
+      </div>
+      <div id="hFile" hidden><input type="file" name="header_media" id="mediaPick">
+        <div class="hint" id="mediaHint"></div></div>
+      <div class="hint" style="margin-top:6px">ℹ️ Audio-வை WhatsApp template-ல வைக்க முடியாது (Meta விதி). Audio-வை Chats-ல customer-க்கு நேரா அனுப்பலாம்.</div>
+      <label>Message body *</label><textarea name="body" id="f_body" style="min-height:120px" required>வணக்கம் {{ '{{1}}' }}, {{ '{{2}}' }} அன்று எங்கள் கிளினிக்கில் இலவச மருத்துவ முகாம். நீங்கள் வருவீர்களா?</textarea>
+      <input name="body_examples" placeholder="Examples for {{ '{{1}}' }}, {{ '{{2}}' }}…  e.g. Kumar, 15 Dec" style="margin-top:6px" value="Kumar, 15 Dec">
+      <label>Footer (optional)</label><input name="footer" id="f_footer" maxlength="60" placeholder="Reply STOP to unsubscribe" value="Reply STOP to unsubscribe">
+
+      <label style="margin-top:16px">Buttons <span class="hint">(max 10 · 1 call · 2 links)</span></label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+        <button type="button" onclick="preset('pro')">⭐ 6 buttons (Call · WhatsApp · Website · 2 Reply · Don't disturb)</button>
+        <button type="button" class="ghost" onclick="preset('yesno')">✅ Yes / No poll</button>
+        <button type="button" class="ghost" onclick="preset('poll')">📊 Poll (3 options)</button>
+        <button type="button" class="ghost" onclick="addBtn('PHONE_NUMBER')">📞 Call</button>
+        <button type="button" class="ghost" onclick="addBtn('WHATSAPP')">💬 WhatsApp</button>
+        <button type="button" class="ghost" onclick="addBtn('URL')">🔗 Website</button>
+        <button type="button" class="ghost" onclick="addBtn('QUICK_REPLY')">↩️ Quick reply</button>
+        <button type="button" class="ghost" onclick="addBtn('COPY_CODE')">🏷️ Copy code</button>
+        <button type="button" class="ghost" onclick="addBtn('DND')">🚫 Don't disturb</button>
+      </div>
+      <div class="hint" id="btnRule">3-க்கு மேல buttons இருந்தா WhatsApp-ல "See all options" menu-க்குள்ள காட்டும்.</div>
+      <div id="btns"></div>
+      <br><button>Submit to Meta for approval</button>
+    </form>
+  </div>
+  <div class="card phone">
+    <h2>Preview</h2>
+    <div class="wall" data-noi18n><div class="bubble"><div id="p_media"></div><b id="p_header"></b><div id="p_body"></div><small id="p_footer"></small></div><div id="p_btns"></div></div>
+  </div>
+  </div>
+
+  <div class="card">
+    <h2>Your templates
+      <form method="post" action="/templates/sync" style="display:inline;float:right"><button class="ghost">↻ Sync status from Meta</button></form></h2>
+    {% for t in tpls %}
+      <div style="border-top:1px solid var(--line);padding:12px 0">
+        <b>{{ t.name }}</b> <span class="pill">{{ t.lang }}</span> <span class="pill {{ 'read' if t.status=='APPROVED' else ('failed' if t.status in ['REJECTED','NOT SUBMITTED'] else 'queued') }}">{{ t.status }}</span> <small style="color:#6b7a76">{{ t.category }}</small>
+        {% for c in t.comps if c.type|upper == 'HEADER' and (c.format or 'TEXT')|upper != 'TEXT' %}<span class="pill">{{ {'IMAGE':'🖼️ Photo','VIDEO':'🎬 Video','DOCUMENT':'📄 Document'}.get(c.format|upper,'') }}</span>{% endfor %}
+        {% set qrs = [] %}
+        {% for c in t.comps if c.type|upper == 'BUTTONS' %}<div style="margin-top:6px">{% for b in c.buttons %}<span class="pill {{ 'failed' if b.text == t.autos.get('__dnd__') }}">{{ {'QUICK_REPLY':'↩️','URL':'🔗','PHONE_NUMBER':'📞','COPY_CODE':'🏷️'}.get(b.type,'') }} {{ b.text or 'Copy code' }}</span> {% if b.type=='QUICK_REPLY' %}{% set _ = qrs.append(b.text) %}{% endif %}{% endfor %}</div>{% endfor %}
+        {% if qrs %}
+        <form method="post" action="/templates/{{t.name}}/{{t.lang}}/autoreply" style="margin-top:8px">
+          <div class="hint">Auto-reply when a customer taps a button (empty = AI bot answers):</div>
+          {% for q in qrs %}<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span style="min-width:110px" class="pill">{{ q }}</span><input name="reply_{{q}}" value="{{ t.autos.get(q,'') }}" placeholder="e.g. நன்றி! உங்கள் பெயரை பதிவு செய்தோம்."></div>{% endfor %}
+          <button class="ghost" style="margin-top:6px">Save auto-replies</button>
+        </form>{% endif %}
+      </div>
+    {% else %}<p>No templates yet. Create one above, or Sync to pull existing templates from Meta.</p>{% endfor %}
+  </div>
+  <style>
+    .tb{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+    @media(max-width:850px){.tb{grid-template-columns:1fr}}
+    .brow{display:grid;grid-template-columns:130px 1fr 1fr 1fr 36px;gap:6px;margin-bottom:6px;align-items:center}
+    @media(max-width:600px){.brow{grid-template-columns:1fr 1fr}}
+    .brow .t{font-size:12px;font-weight:700;color:var(--g)}
+    .wall{background:#ece5dd;padding:16px;border-radius:10px;min-height:260px}
+    .bubble{background:#fff;border-radius:8px;padding:10px 12px;white-space:pre-wrap;font-size:14px;max-width:290px}
+    .bubble small{display:block;color:#8a9692;margin-top:6px;font-size:12px}
+    #p_header[hidden]{display:none}
+    .htypes,.ratios{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+    .htypes label{margin:0;display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer;font-weight:600;font-size:14px}
+    .htypes input{width:auto}.htypes label:has(input:checked){border-color:var(--g);background:#eef7f4}
+    .ratios button{background:#fff;color:var(--ink);border:1px solid var(--line);padding:6px 10px;font-size:13px;min-height:36px}
+    .ratios button.on{background:var(--g);color:#fff;border-color:var(--g)}
+    .cropbox{background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:8px;padding:8px;text-align:center}
+    .cropbox canvas{max-width:100%;max-height:320px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+    .rng2{display:grid;grid-template-columns:60px 1fr;gap:8px;align-items:center;font-size:13px;margin-top:6px}
+    #p_media img,#p_media video{display:block;width:calc(100% + 24px);margin:-10px -12px 8px;border-radius:8px 8px 0 0;max-height:360px;object-fit:cover}
+    #p_media .doc{background:#f0f2f5;border-radius:6px;padding:10px;margin-bottom:8px;font-size:13px}
+    .pbtn{background:#fff;color:#0a7cff;text-align:center;padding:9px;border-radius:8px;margin-top:4px;max-width:290px;font-size:14px;font-weight:600}
+  </style>
+  <script src="/static/media_crop.js"></script>
+  <script>
+    const META={DND:["🚫 Don't disturb","🚫 Don't disturb",'',true],QUICK_REPLY:['↩️ Quick reply','Button text','',true],PHONE_NUMBER:['📞 Call','Call us','Phone number e.g. 9876543210'],
+      WHATSAPP:['💬 WhatsApp','Chat with us','WhatsApp number'],URL:['🔗 Website','Book online','https://example.com/{{ '{{1}}' }} (optional {{ '{{1}}' }})'],COPY_CODE:['🏷️ Copy code','','Example code e.g. CAMP10']};
+    const box=document.getElementById('btns');
+    function addBtn(type,text='',val='',reply=''){
+      const m=META[type],d=document.createElement('div');d.className='brow';
+      d.innerHTML=`<input type="hidden" name="btn_type" value="${type}"><span class="t">${m[0]}</span>
+        <input name="btn_text" placeholder="${m[1]||'—'}" maxlength="25" ${type==='COPY_CODE'?'readonly value="Copy code"':''}>
+        <input name="btn_value" placeholder="${m[2]||'—'}" ${m[3]?'type="hidden"':''}>
+        <input name="btn_reply" placeholder="Auto-reply (optional)" ${m[3]?'':'type="hidden"'}>
+        <button type="button" class="ghost" onclick="this.parentNode.remove();pv()">✕</button>`;
+      if(type!=='COPY_CODE')d.querySelector('[name=btn_text]').value=text;
+      d.querySelector('[name=btn_value]').value=val;d.querySelector('[name=btn_reply]').value=reply;
+      box.appendChild(d);pv()}
+    function preset(k){box.innerHTML='';
+      if(k==='pro'){addBtn('PHONE_NUMBER','Call us','');addBtn('WHATSAPP','Chat with us','');addBtn('URL','Visit website','https://');
+        addBtn('QUICK_REPLY','Interested','','நன்றி! எங்கள் team உங்களை தொடர்பு கொள்ளும்.');addBtn('QUICK_REPLY','Send details','');
+        addBtn('DND',"🚫 Don't disturb",'','சரி, இனி உங்களுக்கு இந்த messages அனுப்ப மாட்டோம். 🙏');return}
+      if(k==='yesno'){addBtn('QUICK_REPLY','Yes, I will come','','நன்றி! உங்கள் பெயரை பதிவு செய்தோம்.');addBtn('QUICK_REPLY','No','','பரவாயில்லை, அடுத்த முறை சந்திப்போம்.')}
+      else{addBtn('QUICK_REPLY','Morning');addBtn('QUICK_REPLY','Evening');addBtn('QUICK_REPLY','Not interested')}}
+    function pv(){const f=id=>document.getElementById(id).value;
+      document.getElementById('p_header').textContent=f('f_header');document.getElementById('p_body').textContent=f('f_body');
+      document.getElementById('p_footer').textContent=f('f_footer');
+      const icons={QUICK_REPLY:'↩',DND:'↩',PHONE_NUMBER:'📞',WHATSAPP:'💬',URL:'↗',COPY_CODE:'⧉'};
+      document.getElementById('p_btns').innerHTML=[...box.children].map(r=>{const t=r.querySelector('[name=btn_type]').value,x=r.querySelector('[name=btn_text]').value||'…';
+        const s=document.createElement('div');s.className='pbtn';s.textContent=icons[t]+' '+x;return s.outerHTML}).join('')}
+    document.getElementById('tf').addEventListener('input',pv);
+    preset('pro');
+    /* media header */
+    const MC=MediaCrop(document.getElementById('imgCanvas'),()=>showMedia());
+    const HT={image:['IMAGE'],video:['VIDEO','video/mp4,video/3gpp','MP4 · 16 MB வரை'],document:['DOCUMENT','.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt','PDF / Word / Excel / PowerPoint · 100 MB வரை']};
+    let docName='',vidURL='';
+    function htype(){return document.querySelector('[name=header_type]:checked').value}
+    function showMedia(){const t=htype(),m=document.getElementById('p_media');m.innerHTML='';
+      if(t==='image'&&MC.has()){const i=new Image();i.src=MC.dataURL();m.appendChild(i)}
+      else if(t==='video'&&vidURL){const v=document.createElement('video');v.src=vidURL;v.muted=true;v.controls=true;m.appendChild(v)}
+      else if(t==='document'&&docName){const d=document.createElement('div');d.className='doc';d.textContent='📄 '+docName;m.appendChild(d)}}
+    document.querySelectorAll('[name=header_type]').forEach(r=>r.addEventListener('change',()=>{const t=htype();
+      document.getElementById('hText').hidden=t!=='text';document.getElementById('hImage').hidden=t!=='image';document.getElementById('hFile').hidden=!(t==='video'||t==='document');
+      if(HT[t]&&HT[t][1]){document.getElementById('mediaPick').accept=HT[t][1];document.getElementById('mediaHint').textContent=HT[t][2]}
+      document.getElementById('p_header').hidden=t!=='text';showMedia()}));
+    document.getElementById('imgPick').onchange=e=>{const f=e.target.files[0];if(f)MC.load(f).catch(()=>alert('JPG / PNG / WEBP image மட்டும்'))};
+    document.getElementById('ratios').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#ratios button').forEach(x=>x.classList.toggle('on',x===b));MC.setRatio(b.dataset.r)};
+    document.getElementById('imgZoom').oninput=e=>MC.setZoom(+e.target.value);
+    document.getElementById('mediaPick').onchange=e=>{const f=e.target.files[0];if(!f)return;const t=htype();
+      if(t==='video'){if(f.size>16*1024*1024){alert('Video 16 MB-க்குள் இருக்கணும்');e.target.value='';return}if(vidURL)URL.revokeObjectURL(vidURL);vidURL=URL.createObjectURL(f)}
+      else{if(f.size>100*1024*1024){alert('Document 100 MB-க்குள் இருக்கணும்');e.target.value='';return}docName=f.name}showMedia()};
+    let sendingT=false;
+    document.getElementById('tf').addEventListener('submit',async e=>{if(sendingT)return;const t=htype();
+      if(t==='image'){e.preventDefault();if(!MC.has()){alert('Photo-வை select பண்ணுங்க');return}sendingT=true;
+        const f=await MC.toFile(document.getElementById('f_name').value||'header');const dt=new DataTransfer();dt.items.add(f);document.getElementById('mediaPick').files=dt.files;
+        document.getElementById('tf').submit()}
+      else if((t==='video'||t==='document')&&!document.getElementById('mediaPick').files.length){e.preventDefault();alert('File-ஐ select பண்ணுங்க')}});
+  </script>
+
+
+{% elif page == 'numbers' %}
+  <div class="card">
+    <h2 data-en="📞 What kind of number do you have? — old or new, every number can be used">📞 உங்க number எந்த வகை? — பழைய number-ஓ புது number-ஓ, எல்லாமே use பண்ணலாம்</h2>
+    <div class="row" style="gap:10px">
+      <div class="card" style="margin:0;background:#f6fbf9"><b data-en="1. Existing number on the WhatsApp Business app">1. WhatsApp Business app-ல இருக்கிற பழைய number</b>
+        <p class="hint" data-en="Keep using the app on your phone and send from here too. The last 6 months of chats and contacts sync.">Phone-லயும் app use பண்ணலாம், இங்கிருந்தும் அனுப்பலாம். கடைசி 6 மாச chats, contacts sync ஆகும்.</p>
+        <button type="button" onclick="launchES(true)" {{ 'disabled' if not (meta.meta_app_id and meta.meta_config_id) }} data-en="📷 Connect by QR scan">📷 QR scan பண்ணி இணை</button></div>
+      <div class="card" style="margin:0;background:#f6fbf9"><b data-en="2. Normal (personal) WhatsApp number">2. சாதாரண (personal) WhatsApp number</b>
+        <p class="hint" data-en="First move the same number to the &lt;b&gt;WhatsApp Business app&lt;/b&gt; (install WhatsApp Business from Play Store / App Store → same number → chats come along). Then use option 1.">முதல்ல அதே number-ஐ <b>WhatsApp Business app</b>-க்கு மாத்துங்க (Play Store / App Store-ல WhatsApp Business install → அதே number → chats தானா வரும்). அப்புறம் option 1.</p>
+        <button type="button" class="ghost" onclick="launchES(true)" {{ 'disabled' if not (meta.meta_app_id and meta.meta_config_id) }} data-en="Moved to Business app → QR">Business app-க்கு மாத்தியாச்சு → QR</button></div>
+      <div class="card" style="margin:0;background:#f6fbf9"><b data-en="3. New number (not on WhatsApp yet)">3. புது number (WhatsApp-ல இன்னும் இல்லாதது)</b>
+        <p class="hint" data-en="Only for this software — the number can&#x27;t be used in the phone app. The OTP comes by SMS / call.">Software-க்கு மட்டும். Phone app-ல அந்த number use பண்ண முடியாது. SMS / call மூலம் OTP வரும்.</p>
+        <button type="button" class="ghost" onclick="launchES(false)" {{ 'disabled' if not (meta.meta_app_id and meta.meta_config_id) }} data-en="➕ Connect new number">➕ புது number இணை</button></div>
+      <div class="card" style="margin:0;background:#f6fbf9"><b data-en="4. Number already on the API in another software (WATI, AiSensy…)">4. வேற software-ல (WATI, AiSensy…) ஏற்கனவே API-ல இருக்கிற number</b>
+        <p class="hint" data-en="Disconnect it there, then connect like option 3. Or, if you have its Phone number ID + token, add it manually below.">அங்க இருந்து disconnect பண்ணிட்டு option 3 மாதிரி இணைங்க. இல்லைன்னா உங்ககிட்ட Phone number ID + token இருந்தா கீழே manual-ஆ சேர்க்கலாம்.</p>
+        <a href="#manual" class="ghost" style="display:inline-block;padding:9px 16px;border:1px solid var(--g);border-radius:7px;color:var(--g);text-decoration:none" data-en="Add manually ↓">Manual-ஆ சேர் ↓</a></div>
+    </div>
+  </div>
+  <div class="row">
+  <div class="card">
+    <h2>📱 Connect a number with QR (Coexistence)</h2>
+    <p class="hint" style="margin-top:0" data-en="Connect the &lt;b&gt;WhatsApp Business app&lt;/b&gt; number on your phone as it is. You can keep using the app on the phone and send campaigns from this software. Messages from the app stay free; messages from the software are charged by Meta.">Phone-ல இருக்கிற <b>WhatsApp Business app</b> number-ஐ அப்படியே இணைக்கலாம். Phone-லயும் app use பண்ணலாம், இந்த software-லயும் campaign அனுப்பலாம். App-லிருந்து அனுப்புற message free; software-லிருந்து அனுப்புறது Meta கட்டணம்.</p>
+    <ol class="hint" style="padding-left:18px">
+      <li data-en="Press &lt;b&gt;Connect WhatsApp Business app&lt;/b&gt; below → Facebook login.">கீழே <b>Connect WhatsApp Business app</b> அழுத்துங்க → Facebook login.</li>
+      <li data-en="Enter the phone number, then open the &quot;Facebook Business&quot; message that arrives in the WhatsApp Business app.">Phone number கொடுத்து, phone-ல WhatsApp Business app-ல வர்ற "Facebook Business" message-ஐ திறங்க.</li>
+      <li data-en="&lt;b&gt;Scan the QR code&lt;/b&gt; on the screen → it asks whether to share chat history.">Screen-ல வர்ற <b>QR code-ஐ scan</b> பண்ணுங்க → chat history share பண்ணலாமா கேட்கும்.</li>
+      <li data-en="The number is added here automatically. Keep the app open for the next 24 hours (history sync).">Number தானா இங்க சேர்ந்துடும். அடுத்த 24 மணி நேரம் app-ஐ திறந்து வைங்க (history sync).</li>
+    </ol>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" onclick="launchES(true)" {{ 'disabled' if not (meta.meta_app_id and meta.meta_config_id) }}>📷 Connect WhatsApp Business app (QR)</button>
+      <button type="button" class="ghost" onclick="launchES(false)" {{ 'disabled' if not (meta.meta_app_id and meta.meta_config_id) }}>➕ New number (API only)</button>
+    </div>
+    <div id="esMsg" class="hint" style="margin-top:8px"></div>
+    <div class="hint" style="margin-top:8px">Needs: WhatsApp Business app 2.24.17+, and your Meta app approved as a <b>Tech Provider</b> (or use a partner like WATI / 360dialog). Coexistence numbers send up to 20 messages/second.</div>
+  </div>
+  <div class="card">
+    <h2>ℹ️ Before connecting</h2>
+    <ul class="hint" style="padding-left:18px;margin-top:0">
+      <li>Use the <b>WhatsApp Business app</b> (not normal WhatsApp), version 2.24.17 or newer.</li>
+      <li>Keep the phone online and the app open for 24 hours after connecting (chat history sync).</li>
+      <li>Messages you send from the phone app stay free; campaigns from here are charged by Meta.</li>
+      <li>To disconnect later: WhatsApp Business app → Settings → Account → Business Platform.</li>
+    </ul>
+    {% if not (meta.meta_app_id and meta.meta_config_id) %}<div class="flash warn">QR connect is not enabled yet — ask your provider. You can still add a number manually below.</div>{% endif %}
+  </div>
+  </div>
+
+  <div class="card">
+    <h2>Your numbers ({{ numbers|length }})</h2>
+    <table><tr><th>Name</th><th>Number</th><th>Type</th><th>Quality</th><th>Campaigns</th><th></th></tr>
+    {% for n in numbers %}<tr>
+      <td><form method="post" action="/numbers/{{n.phone_number_id}}/rename" style="display:flex;gap:4px"><input name="label" value="{{ n.label }}" style="max-width:170px"><button class="ghost" title="Rename">✓</button></form>
+        {% if n.is_default %}<span class="pill read">default</span>{% endif %}</td>
+      <td>{{ '+' ~ n.display_number if n.display_number else '—' }}<div class="hint">ID {{ n.phone_number_id }}</div></td>
+      <td>{{ '📱 App + API' if n.coex else 'API only' }}</td>
+      <td><span class="pill {{ 'read' if n.quality=='GREEN' else ('queued' if n.quality=='YELLOW' else ('failed' if n.quality in ['RED','DISCONNECTED'] else '')) }}">{{ n.quality or '?' }}</span></td>
+      <td>{{ usage.get(n.phone_number_id, 0) }}</td>
+      <td style="white-space:nowrap">
+        <form method="post" action="/numbers/{{n.phone_number_id}}/check" style="display:inline"><button class="ghost">↻ Check</button></form>
+        {% if not n.is_default %}<form method="post" action="/numbers/{{n.phone_number_id}}/default" style="display:inline"><button class="ghost">Make default</button></form>{% endif %}
+        {% if n.coex %}<form method="post" action="/numbers/{{n.phone_number_id}}/sync" style="display:inline"><button class="ghost">Sync chats</button></form>{% endif %}
+        <form method="post" action="/numbers/{{n.phone_number_id}}/delete" style="display:inline" onsubmit="return confirm(window.T?T('Remove this number from the software? (It stays on WhatsApp)'):'Remove this number from the software? (It stays on WhatsApp)')"><button class="ghost">✕</button></form>
+      </td></tr>
+    {% else %}<tr><td colspan="6">No numbers yet. Connect with QR above, or add manually below.</td></tr>{% endfor %}</table>
+    <div class="hint" data-en="Meta&#x27;s daily limit is shared by all your numbers (business portfolio). Adding numbers does not raise it.">Meta-வின் daily limit எல்லா numbers-க்கும் சேர்த்து ஒன்று தான் (business portfolio). Numbers சேர்த்தா limit கூடாது.</div>
+  </div>
+
+  <div class="card" id="manual">
+    <h2>➕ Add a number manually</h2>
+    <form method="post" action="/numbers"><div class="row">
+      <div><label>Name</label><input name="label" placeholder="Clinic / Rotary / Shop"></div>
+      <div><label>Phone number ID *</label><input name="phone_number_id" required placeholder="WhatsApp → API Setup"></div>
+      <div><label>WhatsApp Business Account ID</label><input name="waba_id"></div>
+      <div><label>Access token</label><input name="token" type="password" placeholder="System user permanent token"></div>
+    </div><br><button>Add number</button></form>
+  </div>
+
+  {% include '_meta_connect.html' %}
+
+
+{% elif page == 'setup' %}
+  <style>
+    .wiz{max-width:860px;margin:0 auto}
+    .prog{height:10px;background:#e3ebe8;border-radius:6px;overflow:hidden;margin:6px 0 18px}.prog i{display:block;height:100%;background:var(--g)}
+    .stp{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:12px}
+    .stp .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;background:#e3ebe8;color:#3d4a46}
+    .stp.ok .n{background:var(--g);color:#fff}.stp.ok{border-color:#9fd3c3;background:#f6fbf9}
+    .stp h3{margin:0 0 4px;font-size:17px}.stp p{margin:0 0 10px;color:#5f706b;font-size:14px}
+    .big{font-size:16px;padding:12px 18px;border-radius:10px}
+    .fb{background:#1877f2}
+    .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  </style>
+  <div class="wiz">
+    <h2 style="font-size:22px">🚀 5 படியில் ready ஆகிடலாம்</h2>
+    <div class="hint">{{ st.done }} / 5 முடிஞ்சது</div>
+    <div class="prog"><i style="width:{{ st.done * 20 }}%"></i></div>
+
+    <div class="stp {{ 'ok' if st.number }}"><div class="n">{{ '✓' if st.number else '1' }}</div><div>
+      <h3>Facebook மூலம் WhatsApp number இணைங்க</h3>
+      <p>ஒரு button அழுத்தி Facebook-ல login பண்ணுங்க. WhatsApp Business app-ல இருக்கிற உங்க number-ஐ QR scan மூலமோ, புது number-ஐ OTP மூலமோ இணைக்கலாம். Meta account இல்லைன்னா அந்த window-லயே உருவாக்கிடலாம்.</p>
+      <div class="acts">
+        <button type="button" class="big fb" onclick="launchES(true)" {{ 'disabled' if not (meta.meta_app_id and meta.meta_config_id) }}>📷 Facebook-ல connect (WhatsApp Business app number)</button>
+        <button type="button" class="ghost" onclick="launchES(false)" {{ 'disabled' if not (meta.meta_app_id and meta.meta_config_id) }}>➕ புது number</button>
+        {% if st.number %}<span class="pill read">✓ {{ numbers|length }} number இணைஞ்சிருக்கு</span>{% endif %}
+      </div>
+      <div id="esMsg" class="hint" style="margin-top:6px"></div>
+      {% if not (meta.meta_app_id and meta.meta_config_id) %}<div class="hint" style="color:#b33">Facebook connect இன்னும் on ஆகல — உங்க provider-கிட்ட கேளுங்க, அல்லது <a href="/numbers#manual">manual-ஆ சேருங்க</a>.</div>{% endif %}
+    </div></div>
+
+    <div class="stp {{ 'ok' if st.billing }}"><div class="n">{{ '✓' if st.billing else '2' }}</div><div>
+      <h3>Meta-ல payment method சேருங்க</h3>
+      <p>Campaign messages-க்கான கட்டணத்தை Meta உங்க WhatsApp account-லயே நேரா வசூலிக்கும் — இந்த software மூலம் இல்லை. Card ஒரு தடவை சேர்த்தா போதும்.
+        {% if rates.MARKETING %}<span>இப்போதைய மதிப்பீடு: marketing message ≈ ₹{{ rates.MARKETING }}{% if rates.UTILITY %}, utility ≈ ₹{{ rates.UTILITY }}{% endif %} ஒவ்வொன்றுக்கும்.</span>{% endif %}</p>
+      <div class="acts">
+        <a class="btn" href="https://business.facebook.com/" target="_blank" rel="noopener" style="background:var(--g);color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">💳 Meta Business திற</a>
+        <form method="post" action="/setup/billing"><button class="ghost">✓ சேர்த்துட்டேன்</button></form>
+      </div>
+      <div class="hint" style="margin-top:6px">Meta Business-ல: <b>Billing &amp; payments → Payment methods → WhatsApp Business accounts</b> → உங்க account → <b>Add payment method</b>.</div>
+    </div></div>
+
+    <div class="stp {{ 'ok' if st.template }}"><div class="n">{{ '✓' if st.template else '3' }}</div><div>
+      <h3>முதல் message template — ஒரே தொடுதல்</h3>
+      <p>Ready-made templates (உங்க business பெயரோட, "Interested" + "🚫 Don't disturb" buttons-ஓட). Meta approve பண்ண சில நிமிடம் – சில மணி நேரம் ஆகும்.</p>
+      <div class="acts">
+        {% for k, l in [('welcome','🎁 Welcome offer'),('reminder','📅 Appointment reminder'),('festival','🎉 Festival greetings')] %}
+        <form method="post" action="/setup/starter"><input type="hidden" name="kind" value="{{k}}"><button class="ghost">{{ l }}</button></form>{% endfor %}
+        <a href="/templates" class="hint">அல்லது photo / video / PDF-ஓட சொந்த template →</a>
+      </div>
+    </div></div>
+
+    <div class="stp {{ 'ok' if st.contacts }}"><div class="n">{{ '✓' if st.contacts else '4' }}</div><div>
+      <h3>Contacts சேருங்க</h3>
+      <p>Phone contacts (.vcf), Google contacts அல்லது Excel. {% if st.contacts %}<b>{{ st.contacts }}</b> contacts இருக்கு.{% endif %}</p>
+      <a class="btn" href="/contacts" style="background:var(--g);color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">📱 Contacts import</a>
+    </div></div>
+
+    <div class="stp {{ 'ok' if st.test }}"><div class="n">{{ '✓' if st.test else '5' }}</div><div>
+      <h3>உங்க phone-க்கு test message</h3>
+      <p>Approve ஆன template-ஐ உங்க number-க்கு அனுப்பி பாருங்க.</p>
+      <form method="post" action="/setup/test" class="acts">
+        <input name="phone" placeholder="உங்க number, உதா: 9876543210" style="max-width:220px" required>
+        <select name="template" style="max-width:260px" required>{% for t in tpls %}<option value="{{t.name}}|{{t.lang}}" {{'disabled' if t.status != 'APPROVED'}}>{{ t.name }} — {{ t.status }}</option>{% else %}<option value="">முதல்ல template உருவாக்குங்க</option>{% endfor %}</select>
+        <button>📨 Test அனுப்பு</button>
+      </form>
+    </div></div>
+    {% if st.done == 5 %}<div class="flash" style="text-align:center;font-size:16px">🎉 எல்லாம் ready! <a href="/">Campaigns</a>-க்கு போய் முதல் bulk message அனுப்புங்க.</div>{% endif %}
+  </div>
+  {% include '_meta_connect.html' %}
+
+{% elif page == 'chats' %}
+  <div class="chat">
+    <div class="card list" style="padding:0;max-height:520px;overflow-y:auto">
+      {% for c in convs %}<a href="/chats?phone={{c.phone}}" class="{{'on' if c.phone==phone}}"><b>{{ c.name or c.phone }}</b><small>{{ c.last_body }}</small></a>
+      {% else %}<div style="padding:14px">No chats yet. Incoming WhatsApp messages appear here.</div>{% endfor %}
+    </div>
+    <div class="card">
+      {% if phone %}
+        <h2>{{ (contact.name if contact else '') or phone }} <small style="color:#6b7a76">+{{ phone }}</small></h2>
+        <form method="post" action="/chats/{{phone}}/toggle-bot" style="margin-bottom:10px">
+          <button class="ghost">{{ '▶ Resume AI bot for this chat' if contact and contact.bot_paused else '⏸ Pause AI (take over manually)' }}</button></form>
+        <div class="thread" id="th">{% for m in thread %}<div class="msg {{m.direction}}">{{ m.body }}<small>{{ m.ts }}{{ ' · bot/agent' if m.direction=='out' }}{{ ' · ' ~ number_label(m.via) if m.via and numbers_count > 1 }}</small></div>{% endfor %}</div>
+        <form method="post" action="/chats/{{phone}}/reply" style="display:flex;gap:8px;margin-top:10px">
+          <input name="text" id="replyTxt" placeholder="Type a reply…" required><button>Send</button></form>
+        <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">📎 Photo / Video / Audio / PDF அனுப்ப</summary>
+          <form method="post" action="/chats/{{phone}}/media" enctype="multipart/form-data" style="display:grid;gap:6px;margin-top:6px">
+            <input type="file" name="file" id="attFile" required accept="image/png,image/jpeg,video/mp4,video/3gpp,audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/amr,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt">
+            <input name="caption" placeholder="Caption (optional)"><button>📎 Send file</button>
+            <div class="hint">Photo 5 MB · Video / Audio 16 MB · Document 100 MB. Customer கடைசியா message அனுப்பி 24 மணி நேரத்துக்குள்ள மட்டும்.</div>
+          </form></details>
+        <script>const t=document.getElementById('th');t.scrollTop=t.scrollHeight;
+          setInterval(()=>{const busy=document.getElementById('replyTxt').value||document.getElementById('attFile').files.length||document.activeElement.tagName==='INPUT';if(!busy)location.reload()},15000)</script>
+      {% else %}<p>Select a chat.</p>{% endif %}
+    </div>
+  </div>
+
+{% elif page == 'contacts' %}
+  <div class="row">
+  <div class="card">
+    <h2>📱 Import phone contacts</h2>
+    <p class="hint" style="margin-top:0" data-en="Export the contacts from your phone and upload them here:&lt;br&gt;
+      &lt;b&gt;Android:&lt;/b&gt; Contacts app → ⋮ → Export → &lt;b&gt;.vcf&lt;/b&gt; file&lt;br&gt;
+      &lt;b&gt;iPhone:&lt;/b&gt; iCloud.com → Contacts → Export vCard (&lt;b&gt;.vcf&lt;/b&gt;)&lt;br&gt;
+      &lt;b&gt;Google Contacts:&lt;/b&gt; contacts.google.com → Export → Google CSV (labels become groups)">Phone-ல இருக்கிற contacts-ஐ export பண்ணி இங்க upload பண்ணுங்க:<br>
+      <b>Android:</b> Contacts app → ⋮ → Export → <b>.vcf</b> file<br>
+      <b>iPhone:</b> iCloud.com → Contacts → Export vCard (<b>.vcf</b>)<br>
+      <b>Google Contacts:</b> contacts.google.com → Export → Google CSV (labels → groups ஆக வரும்)</p>
+    <form method="post" action="/contacts/import" enctype="multipart/form-data">
+      <label>File (.vcf / Google .csv / Excel)</label><input type="file" name="file" accept=".vcf,.csv,.xlsx" required>
+      <label>Put them in group (optional)</label><input name="tag" placeholder="e.g. Patients, Rotary members">
+      <label>Country code</label>
+      <div style="display:flex;gap:8px;align-items:center"><select name="cc" style="max-width:190px">{% for c, n in codes %}<option value="{{c}}" {{'selected' if c==default_cc}}>+{{c}} {{n}}</option>{% endfor %}</select>
+        <label style="margin:0;font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" name="add_cc" value="1" checked style="width:auto"> Add automatically</label></div>
+      <div class="hint" data-en="Send campaigns only to people who agreed to get your messages (customers, patients, members). If strangers block / report you, your number is at risk.">உங்ககிட்ட இருந்து message வர சம்மதிச்சவங்களுக்கு (customers, patients, members) மட்டும் campaign அனுப்புங்க. தெரியாதவங்க block / report பண்ணினா number-க்கு ஆபத்து.</div>
+      <br><button>Import contacts</button>
+    </form>
+    <div id="pickBox" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+      <b>Or pick directly from this phone</b>
+      <div class="hint" data-en="Open this page in Chrome on an Android phone to pick contacts directly.">Android phone-ல Chrome-ல இந்த page-ஐ திறந்தா, contacts-ஐ நேரா select பண்ணலாம்.</div>
+      <div style="display:flex;gap:8px;margin-top:8px"><input id="pickTag" placeholder="Group name (optional)"><button type="button" onclick="pick()">📇 Pick contacts</button></div>
+      <div id="pickMsg" class="hint"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2 data-en="🔗 Add people from your WhatsApp groups">🔗 WhatsApp group-ல இருக்கிறவங்களை சேர்க்க</h2>
+    <p class="hint" style="margin-top:0" data-en="Share this link (or QR) in your WhatsApp group. Anyone who taps it and sends &quot;{{ join_word }}&quot; is added to the &lt;b&gt;Joined&lt;/b&gt; group automatically. They join with their consent, so there is no block risk.">இந்த link-ஐ (அல்லது QR-ஐ) உங்க WhatsApp group-ல share பண்ணுங்க. யாராவது அதை அழுத்தி "{{ join_word }}" அனுப்பினா, அவங்க நம்பர் தானா <b>Joined</b> group-ல சேரும். அவங்க சம்மதத்தோட சேர்றதால number block ஆகும் ஆபத்து இல்லை.</p>
+    {% if join_link %}
+      <div style="display:flex;gap:8px"><input id="jl" value="{{ join_link }}" readonly><button type="button" onclick="navigator.clipboard.writeText(document.getElementById('jl').value).then(()=>this.textContent='Copied')">Copy</button></div>
+      <div id="qr" style="margin-top:12px;background:#fff;padding:10px;display:inline-block;border-radius:8px"></div>
+      <div class="hint" data-en="Message to post in the group: &quot;Get our offers and health camp updates on WhatsApp — tap this link and send {{ join_word }} 👉 {{ join_link }}&quot;">Group-ல போட message: "எங்கள் offers, health camp updates WhatsApp-ல பெற இந்த link-ஐ அழுத்தி {{ join_word }} அனுப்புங்க 👉 {{ join_link }}"</div>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+      <script>try{new QRCode(document.getElementById('qr'),{text:"{{ join_link }}",width:170,height:170})}catch(e){}</script>
+    {% else %}<div class="flash warn">Set <b>WA_DISPLAY_NUMBER</b> (your business WhatsApp number) in <code>.env</code> to get the join link &amp; QR.</div>{% endif %}
+  </div>
+  </div>
+
+  <div class="card">
+    <h2>Contacts ({{ rows|length }})</h2>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      <a class="pill {{ 'read' if not group }}" href="/contacts">All</a>
+      <a class="pill {{ 'failed' if group == '__dnd__' else '' }}" href="/contacts?group=__dnd__" style="{{ 'outline:2px solid #b33' if group == '__dnd__' }}">🚫 Don't disturb · {{ dnd_count }}</a>
+      {% for g, n in groups %}<a class="pill {{ 'read' if g==group }}" href="/contacts?group={{ g|urlencode }}">{{ g }} · {{ n }}</a>{% endfor %}
+    </div>
+    <form method="post" action="/contacts/tag" id="tagForm">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#f6fbf9">
+        <button type="button" class="ghost" id="selAllBtn" onclick="selAll()">☑ Select all ({{ rows|length }})</button>
+        <span id="selCount" class="hint" style="margin:0">None selected</span>
+        <button type="button" class="ghost" id="selClear" onclick="setAll(false)" hidden>Clear</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <input name="tag" placeholder="Group name" style="max-width:220px">
+        <button name="action" value="add">+ Add selected to group</button>
+        <button name="action" value="remove" class="ghost">Remove from group</button>
+        {% if group == '__dnd__' %}<button name="action" value="allow" class="ghost">✅ Allow again</button>{% else %}<button name="action" value="dnd" class="ghost">🚫 Mark Don't disturb</button>{% endif %}
+        <button name="action" value="delete" class="ghost" onclick="return confirm(window.T?T('Delete selected contacts?'):'Delete selected contacts?')">Delete</button>
+      </div>
+      <table><tr><th><input type="checkbox" id="selHead" style="width:auto" onclick="setAll(this.checked)"></th><th>Phone</th><th>Name</th><th>Groups</th><th>Opted out</th><th>Added</th></tr>
+      {% for r in rows %}<tr><td><input type="checkbox" name="phone" value="{{r.phone}}" style="width:auto"></td><td><a href="/chats?phone={{r.phone}}">+{{ r.phone }}</a></td><td>{{ r.name }}</td><td>{% for t in (r.tags or '').split(',') if t %}<span class="pill">{{ t }}</span> {% endfor %}</td><td>{% if r.opted_out %}🚫 yes{% if r.dnd_at %}<div class="hint">{{ r.dnd_at|pretty }}</div>{% endif %}{% endif %}</td><td>{{ r.created }}</td></tr>
+      {% else %}<tr><td colspan="6">No contacts yet — import above.</td></tr>{% endfor %}</table>
+    </form>
+  </div>
+  <style>#tagForm tr.sel td{background:#e6f6f0}#tagForm tbody tr,#tagForm tr:not(:first-child){cursor:pointer}</style>
+  <script>
+    const boxes=()=>[...document.querySelectorAll('#tagForm [name=phone]')];
+    function upd(){const b=boxes(),n=b.filter(c=>c.checked).length;
+      document.getElementById('selCount').textContent=n?n+' selected':'None selected';
+      document.getElementById('selClear').hidden=!n;document.getElementById('selHead').checked=n&&n===b.length;
+      document.getElementById('selAllBtn').textContent=n&&n===b.length?'☐ Unselect all':'☑ Select all ('+b.length+')';
+      b.forEach(c=>c.closest('tr').classList.toggle('sel',c.checked))}
+    function setAll(v){boxes().forEach(c=>c.checked=v);upd()}
+    function selAll(){const b=boxes();setAll(!(b.length&&b.every(c=>c.checked)))}
+    document.getElementById('tagForm').addEventListener('click',e=>{const tr=e.target.closest('tr');const cb=tr&&tr.querySelector('[name=phone]');
+      if(!cb||e.target.closest('a'))return;if(e.target!==cb)cb.checked=!cb.checked;upd()});
+    document.getElementById('tagForm').addEventListener('submit',e=>{if(!boxes().some(c=>c.checked)){e.preventDefault();document.getElementById('selCount').textContent='Select contacts first'}});
+    if(!('contacts' in navigator&&'ContactsManager' in window)){document.getElementById('pickMsg').textContent='இந்த browser-ல நேரடி pick வசதி இல்லை. மேலே இருக்கிற .vcf upload-ஐ பயன்படுத்துங்க.'}
+    async function pick(){const m=document.getElementById('pickMsg');
+      try{const list=await navigator.contacts.select(['name','tel'],{multiple:true});if(!list.length)return;
+        const r=await fetch('/contacts/import-json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contacts:list,tag:document.getElementById('pickTag').value,cc:'{{ default_cc }}'})});
+        const j=await r.json();m.textContent=`${j.added} new, ${j.updated} updated, ${j.invalid} invalid`;setTimeout(()=>location.reload(),1500)}
+      catch(e){m.textContent='Contact picker not available here: '+e.message}}
+  </script>
+
+
+{% elif page == 'bot' %}
+  <div class="card">
+    <h2>🤖 AI chatbot settings <span class="pill">{{ ai }}</span></h2>
+    <form method="post">
+      <label><input type="checkbox" name="bot_enabled" style="width:auto" {{ 'checked' if s.bot_enabled=='1' }}> Auto-reply to incoming messages with AI</label>
+      <label>Bot instructions + business knowledge</label>
+      <textarea name="bot_prompt">{{ s.bot_prompt }}</textarea>
+      <div class="hint">Put your timings, services, prices, FAQs, address here. The bot answers only from this. Customers can reply STOP to opt out.</div>
+      <br><button>Save</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Test the bot</h2>
+    <div style="display:flex;gap:8px"><input id="tm" placeholder="e.g. உங்கள் கிளினிக் எத்தனை மணிக்கு திறக்கும்?"><button onclick="test()">Ask</button></div>
+    <div class="thread" id="tr" style="height:200px;margin-top:10px"></div>
+  </div>
+  <script>
+    async function test(){const v=document.getElementById('tm').value;if(!v)return;const tr=document.getElementById('tr');
+      tr.innerHTML+=`<div class="msg out"></div>`;tr.lastChild.textContent=v;
+      const f=new FormData();f.append('msg',v);const r=await fetch('/bot/test',{method:'POST',body:f});const j=await r.json();
+      const d=document.createElement('div');d.className='msg in';d.textContent=j.reply;tr.appendChild(d);tr.scrollTop=tr.scrollHeight}
+  </script>
+{% endif %}
+</main>
+{% if account and powered_by and seller_brand != brand %}<footer style="text-align:center;color:#8a9692;font-size:12px;padding:10px 0 24px">Powered by {{ seller_brand }}</footer>{% endif %}
+<div id="inst" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;font-size:14px;width:min(92vw,440px);justify-content:space-between;z-index:50"><span>📲 App-ஆ install பண்ணலாம்</span><button id="instBtn" style="white-space:nowrap;margin-left:auto">Install</button><button class="ghost" onclick="this.parentNode.hidden=true;try{localStorage.setItem('instNo','1')}catch(e){}">✕</button></div>
+<script>let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;let no=null;try{no=localStorage.getItem('instNo')}catch(_){}if(!no)document.getElementById('inst').hidden=false});
+document.getElementById('instBtn').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;document.getElementById('inst').hidden=true};</script>
+<script src="/static/i18n.js"></script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}</script>
+</body>
+</html>

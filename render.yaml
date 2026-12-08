@@ -1,0 +1,28 @@
+# Render.com: New → Blueprint → pick this repo. Keeps customer data on a persistent disk.
+services:
+  - type: web
+    name: whatsapp-bulk-ai
+    runtime: docker
+    plan: starter
+    autoDeploy: true
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 5
+    envVars:
+      - key: DATA_DIR
+        value: /data
+      - key: SUPERADMIN_USER
+        sync: false
+      - key: SUPERADMIN_PASSWORD
+        sync: false
+      - key: WA_VERIFY_TOKEN
+        generateValue: true
+      - key: FLASK_SECRET
+        generateValue: true
+      - key: AI_PROVIDER
+        value: anthropic
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata

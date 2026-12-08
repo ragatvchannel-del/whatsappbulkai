@@ -1,0 +1,162 @@
+
+  <style>
+    .bgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+    @media(max-width:900px){.bgrid{grid-template-columns:1fr}}
+    .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+    .th{border:0;border-radius:12px;padding:0;cursor:pointer;overflow:hidden;text-align:left;background:#fff;box-shadow:0 0 0 1px var(--line)}
+    .th .sw{height:54px;position:relative}.th .sw::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--ol)}
+    .th b{display:block;padding:7px 10px;font-size:13px;color:#1d2b28}
+    .th.on{box-shadow:0 0 0 3px #d4af37}
+    .checker{background:repeating-conic-gradient(#e9ecef 0 25%,#fff 0 50%) 0 0/18px 18px;border-radius:10px;padding:10px;text-align:center;border:1px solid var(--line)}
+    .checker canvas{max-width:100%;max-height:260px;touch-action:none}
+    .tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+    .tools button{min-height:40px}
+    .tools button:disabled{opacity:.4;cursor:not-allowed}
+    .tools button.active{background:#d4af37;color:#2a1f00}
+    .rng{display:grid;grid-template-columns:110px 1fr 40px;gap:8px;align-items:center;font-size:13px;margin-top:8px}
+    .pvh{border-radius:12px;padding:14px 16px;color:#fff;display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;border-bottom:4px solid transparent}
+    .icgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+    @media(max-width:900px){.icgrid{grid-template-columns:1fr}}
+    .home{background:linear-gradient(160deg,#2b3a67,#6a4c93);border-radius:22px;padding:22px 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:360px}
+    .home .app{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:11px}
+    .home .app i,.home .app img{width:54px;height:54px;border-radius:14px;display:block;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+    .home .app span{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .home .me{animation:pop .4s}@keyframes pop{from{transform:scale(.8)}to{transform:scale(1)}}
+    .row3{display:flex;gap:16px;align-items:flex-end;margin-top:14px;flex-wrap:wrap}
+    .row3>div{display:flex;flex-direction:column;align-items:center;gap:4px}.row3 small{color:#6a7186;font-size:11px}
+    .round{width:64px;height:64px;border-radius:50%}.ios{width:64px;height:64px;border-radius:15px}
+    .tab{background:#e8eaed;border-radius:10px 10px 0 0;padding:8px 12px;flex-direction:row!important;gap:8px!important;font-size:13px;position:relative;min-width:200px}
+    .tab img{width:16px;height:16px}.tab small{position:absolute;bottom:-18px;left:0}
+    .plans{display:flex;gap:8px;flex-wrap:wrap}
+    .plans label{margin:0;display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600;font-size:14px}
+    .plans input{width:auto}.plans label:has(input:checked){border-color:#d4af37;background:#fbf6e6}
+    .msg{max-width:80%;padding:8px 11px;border-radius:8px;font-size:14px}.msg.out{background:#dcf8c6;margin-left:auto}
+    .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    .pvh img{height:40px;max-width:140px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+    .cpair{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .cpair label{margin:0;display:flex;gap:8px;align-items:center;font-weight:600}
+    .cpair input[type=color]{width:56px;height:44px;padding:2px}
+  </style>
+  <form method="post" enctype="multipart/form-data" id="bf" action="/superadmin/accounts/{{ a.id }}/branding">
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div><h2 style="margin:0">🎨 Branding — {{ a.business }}</h2><div class="hint">இங்க மாத்துறது இந்த customer-ஓட Admin panel-ல தானா வரும். Customer இதை மாத்த முடியாது.</div></div>
+    <a class="btn ghost" href="/superadmin/accounts#acc{{ a.id }}">← Customers</a></div>
+  <div class="card">
+    <h2>🎨 Professional templates</h2>
+    <div class="themes" id="themes"></div>
+    <input type="hidden" name="brand_theme" id="bTheme" value="{{ s.brand_theme }}">
+  </div>
+  <div class="bgrid">
+    <div class="card">
+      <h2>Logo</h2>
+      <input type="file" id="leFile" accept="image/png,image/jpeg,image/webp,image/gif">
+      <input type="file" name="logo" id="logoOut" hidden>
+      <div class="checker" style="margin-top:10px"><canvas id="leView"></canvas></div>
+      <div class="tools">
+        <button type="button" id="leCrop">✂️ Crop</button>
+        <button type="button" id="leBg">🪄 Background நீக்கு</button>
+        <button type="button" id="leTrim" class="ghost">⤢ காலி இடம் நீக்கு</button>
+        <button type="button" id="leUndo" class="ghost">↶ Undo</button>
+        <button type="button" id="leReset" class="ghost">Original</button>
+      </div>
+      <div class="rng"><span>நீக்கும் அளவு</span><input type="range" id="leTol" min="10" max="140" value="45"><span id="leTolV">45</span></div>
+      <div class="rng"><span>Smooth edges</span><input type="range" id="leSm" min="0" max="3" value="1"><span id="leSmV">1</span></div>
+      <div class="hint" id="leSt">Logo-வை select பண்ணுங்க. White / ஒரே colour background உள்ள logo-வில் "Background நீக்கு" நல்லா வேலை செய்யும்.</div>
+      {% if has_logo %}<label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" name="remove_logo" value="1" style="width:auto"> இப்போ இருக்கிற logo-வை நீக்கு</label>{% endif %}
+    </div>
+    <div class="card">
+      <h2>பெயர் &amp; colours</h2>
+      <label>Company / brand name</label><input name="brand_name" id="bn" maxlength="60" value="{{ s.brand_name }}" placeholder="Sri Balaji Clinic">
+      <label>ரெண்டு colours</label>
+      <div class="cpair"><label>Colour 1 <input type="color" name="brand_color" id="c1" value="{{ s.brand_color }}"></label>
+        <label>Colour 2 <input type="color" name="brand_color2" id="c2" value="{{ s.brand_color2 }}"></label>
+        <button type="button" class="ghost" id="swap" title="Swap">⇄</button></div>
+      <label>Outline</label>
+      <select name="brand_outline" id="ol">{% for k,l in [('gold','Golden'),('silver','Silver'),('rose','Rose gold'),('none','இல்லை')] %}<option value="{{k}}" {{'selected' if s.brand_outline==k}}>{{ l }}</option>{% endfor %}</select>
+      <label style="margin-top:16px">Preview</label>
+      <div class="pvh" id="pvh"><span id="pvL">{% if logo_src %}<img src="{{ logo_src }}" alt="">{% else %}💬{% endif %}</span><span id="pvN"></span></div>
+      <div style="background:#ece5dd;border-radius:10px;padding:12px;margin-top:10px"><div class="msg out" style="max-width:90%">வணக்கம்! நான் <b id="pvB"></b>-ன் WhatsApp உதவியாளர்.</div></div>
+      <br><button>Save branding</button>
+      <div class="hint" style="margin-top:8px">இது <b>{{ a.business }}</b>-ஓட Admin panel-ல தெரியும். Customer phone-ல தெரியுற WhatsApp profile photo / பெயர் — WhatsApp Manager-ல Business profile-ல மாத்தணும்.</div>
+    </div>
+  </div>
+  <div class="card" id="iconCard">
+    <h2>📱 App icon — phone, tablet, computer</h2>
+    <div class="hint" style="margin-top:-6px">Customer இந்த panel-ஐ phone / tablet / computer-ல "Install" பண்ணும்போது home screen-ல இந்த icon, பெயர் வரும். Browser tab-லயும் இதே icon.</div>
+    <div class="icgrid">
+      <div>
+        <div class="plans" style="margin-top:12px">
+          <label><input type="radio" name="icon_mode" value="keep" {{ 'checked' if has_icon }}> இப்போ இருக்கிறது</label>
+          <label><input type="radio" name="icon_mode" value="logo" {{ 'checked' if not has_icon }}> Logo-விலிருந்து</label>
+          <label><input type="radio" name="icon_mode" value="letter"> பெயர் முதல் எழுத்து</label>
+          <label><input type="radio" name="icon_mode" value="upload"> Custom icon</label>
+          <label><input type="radio" name="icon_mode" value="default"> Default</label>
+        </div>
+        <div id="icUp" hidden style="margin-top:10px"><input type="file" id="icFile" accept="image/png,image/jpeg,image/webp"><div class="hint">Square image (512×512 நல்லது). முக்கியமான பகுதி நடுவுல 80%-க்குள் இருக்கணும்.</div></div>
+        <input type="hidden" name="icon512" id="ic512"><input type="hidden" name="icon192" id="ic192"><input type="hidden" name="icon180" id="ic180"><input type="hidden" name="icon32" id="ic32">
+        <div class="warn" id="icWide" hidden style="margin-top:10px;background:#fff6dd;border-left:4px solid #d4af37;padding:8px 10px;border-radius:8px;font-size:13px">Logo அகலமா இருக்கு — icon-ல சின்னதா தெரியும். மேல Logo-வை <b>✂️ Crop</b> பண்ணி symbol மட்டும் வைங்க, இல்லைன்னா "பெயர் முதல் எழுத்து" select பண்ணுங்க.</div>
+        <div class="hint" style="margin-top:10px">Icon colours மேல இருக்கிற Colour 1, Colour 2, Outline-ஐ follow பண்ணும்.</div>
+        <div class="hint" style="margin-top:6px">Customer-ஓட install link: <b>{{ request.url_root }}a/{{ a.username }}</b></div>
+      </div>
+      <div class="icprev">
+        <div class="home" id="icHome">
+          <div class="app"><i style="background:#25D366"></i><span>WhatsApp</span></div>
+          <div class="app me"><img id="icA" alt=""><span id="icLbl"></span></div>
+          <div class="app"><i style="background:#4285f4"></i><span>Maps</span></div>
+          <div class="app"><i style="background:#ea4335"></i><span>Gmail</span></div>
+        </div>
+        <div class="row3">
+          <div><img id="icRound" class="round" alt=""><small>Android</small></div>
+          <div><img id="icIos" class="ios" alt=""><small>iPhone / iPad</small></div>
+          <div class="tab"><img id="icTab" alt=""><span id="icTabT"></span><small>Computer tab</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </form>
+  <script src="/static/logo_editor.js"></script>
+  <script src="/static/icon_maker.js"></script>
+  <script>
+  (function(){
+    const $=id=>document.getElementById(id);
+    const OL={gold:'linear-gradient(90deg,#b8860b,#f7e08a,#d4af37,#f7e08a,#b8860b)',silver:'linear-gradient(90deg,#8e9aa8,#f1f5f9,#c0c8d2,#f1f5f9,#8e9aa8)',rose:'linear-gradient(90deg,#b76e79,#f6d0c4,#e0a899,#f6d0c4,#b76e79)',none:'transparent'};
+    let edited=false;
+    const le=LogoEditor({canvas:'leView',status:'leSt',tools:['leCrop','leBg','leTrim','leUndo','leReset'],onChange:()=>{edited=true;pv()}});
+    function pv(){const n=$('bn').value||'{{ (s.brand_name or a.business)|e }}';$('pvN').textContent=n;$('pvB').textContent=n;
+      $('pvh').style.background=`linear-gradient(120deg,${$('c1').value},${$('c2').value})`;$('pvh').style.borderImage=OL[$('ol').value]+' 1';
+      if(le.has()){$('pvL').innerHTML='';const i=new Image();i.alt='';i.src=le.dataURL();$('pvL').appendChild(i)}}
+    fetch('/static/themes.json').then(r=>r.json()).then(T=>{
+      $('themes').innerHTML=T.map((t,i)=>`<button type="button" class="th${t.n===$('bTheme').value?' on':''}" data-i="${i}" style="--ol:${OL[t.o]}"><div class="sw" style="background:linear-gradient(120deg,${t.c1},${t.c2})"></div><b>${t.n}</b></button>`).join('');
+      $('themes').onclick=e=>{const b=e.target.closest('.th');if(!b)return;const t=T[b.dataset.i];$('c1').value=t.c1;$('c2').value=t.c2;$('ol').value=t.o;$('bTheme').value=t.n;
+        document.querySelectorAll('.th').forEach(x=>x.classList.toggle('on',x===b));pv()}});
+    $('leFile').onchange=e=>le.load(e.target.files[0]);
+    $('leCrop').onclick=()=>{const on=le.toggleCrop();$('leCrop').classList.toggle('active',!!on);$('leCrop').textContent=on?'✔ Crop apply':'✂️ Crop'};
+    $('leBg').onclick=()=>le.removeBg(+$('leTol').value,+$('leSm').value);
+    $('leTrim').onclick=()=>le.trim();$('leUndo').onclick=()=>le.undo();$('leReset').onclick=()=>le.reset();
+    $('leTol').oninput=e=>$('leTolV').textContent=e.target.value;$('leSm').oninput=e=>$('leSmV').textContent=e.target.value;
+    $('swap').onclick=()=>{const a=$('c1').value;$('c1').value=$('c2').value;$('c2').value=a;pv()};
+    ['bn','c1','c2','ol'].forEach(id=>$(id).addEventListener('input',()=>{if(id!=='bn')$('bTheme').value='';pv()}));
+    const IM=IconMaker();let upSrc='';const curIcon={{ (("/icon/" ~ a.id ~ "/512.png?v=" ~ s.icon_v) if has_icon else "")|tojson }};
+    const existingLogo={{ (logo_src or "")|tojson }};
+    const imode=()=>document.querySelector('[name=icon_mode]:checked').value;
+    const brandObj=()=>({mode:imode(),c1:$('c1').value,c2:$('c2').value,ol:$('ol').value,name:$('bn').value||'{{ (s.brand_name or a.business)|e }}',
+      logoSrc:le.has()?le.dataURL():existingLogo,uploadSrc:upSrc});
+    async function icPrev(){const m=imode();$('icUp').hidden=m!=='upload';let src;
+      if(m==='keep'&&curIcon)src=curIcon;else if(m==='default'||(m==='keep'&&!curIcon))src='/static/icons/default-512.png';
+      else{const c=await IM.render(brandObj(),512);src=c.toDataURL('image/png');$('icWide').hidden=!(m==='logo'&&c.wideLogo)}
+      if(m!=='logo')$('icWide').hidden=true;
+      ['icA','icRound','icIos','icTab'].forEach(id=>$(id).src=src);const n=$('bn').value||'{{ (s.brand_name or a.business)|e }}';$('icLbl').textContent=n;$('icTabT').textContent=n}
+    document.querySelectorAll('[name=icon_mode]').forEach(r=>r.addEventListener('change',icPrev));
+    $('icFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{upSrc=rd.result;icPrev()};rd.readAsDataURL(f)};
+    ['bn','c1','c2','ol'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(window._it);window._it=setTimeout(icPrev,150)}));
+    const _pv=pv;pv=function(){_pv();clearTimeout(window._it);window._it=setTimeout(icPrev,150)};
+    let sending=false;
+    $('bf').addEventListener('submit',async e=>{if(sending)return;e.preventDefault();sending=true;
+      const m=imode();if(['logo','letter','upload'].includes(m)){if(m==='upload'&&!upSrc){alert('Custom icon image select பண்ணுங்க');sending=false;return}
+        const sz=await IM.sizes(brandObj());$('ic512').value=sz[512];$('ic192').value=sz[192];$('ic180').value=sz[180];$('ic32').value=sz[32]}
+      if(le.has()&&!$('logoOut').files.length){le.toBlob(b=>{const dt=new DataTransfer();dt.items.add(new File([b],'logo.png',{type:'image/png'}));$('logoOut').files=dt.files;$('bf').submit()})}
+      else $('bf').submit()});
+    pv();icPrev();
+  })();
+  </script>
+
